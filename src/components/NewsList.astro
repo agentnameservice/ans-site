@@ -48,15 +48,17 @@ const guidelines = `${organization}/ans-site/blob/main/CONTRIBUTING.md#submittin
     {items.map((item) => (
       <li>
         <div class="news-meta">
-          <time datetime={item.date}>{formatDate(item.date)}</time>
+          <time datetime={item.date}>{formatDate(item.date)}</time>{' '}
           <span>{item.source}</span>
         </div>
         <div>
           <div class="news-tags">
             {tagsFor(item).map((tag) => (
-              <a class:list={['tag', tag.group]} href={url(tagPath(tag))}>
-                {tag.name}
-              </a>
+              <>
+                <a class:list={['tag', tag.group]} href={url(tagPath(tag))}>
+                  {tag.name}
+                </a>{' '}
+              </>
             ))}
           </div>
           <h2>

@@ -1,6 +1,16 @@
 export const organization = 'https://github.com/agentnameservice';
 export const specification = `${organization}/ans-spec`;
 
+export const keywords = [
+  'Agent identity',
+  'AI identity',
+  'AI agent identity',
+  'agent discovery',
+  'agent authentication',
+  'Agent Name Service',
+  'ANS',
+];
+
 export const url = (path: string) =>
   `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 

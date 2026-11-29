@@ -17,7 +17,9 @@ const files = readdirSync('dist', { recursive: true }).filter((file) =>
   file.endsWith('.html'),
 );
 const titles = new Set();
+const llmsUrl = `${site.origin}${base}/llms.txt`;
 let links = 0;
+let markdownPages = 0;
 
 assert(files.length > 0, 'Build the site before checking it.');
 for (const file of files) {
@@ -45,6 +47,29 @@ for (const file of files) {
       `${file}: missing canonical`,
     );
     assert.match(html, /<main id="main"/, `${file}: missing main landmark`);
+    const directive = html
+      .match(/<main\b.*?<h1\b/s)?.[0]
+      .match(/<p class="agent-directive">.*?<\/p>/s)?.[0];
+    assert(directive, `${file}: missing llms.txt directive before the h1`);
+    assert(
+      directive.includes(`href="${base}/llms.txt"`),
+      `${file}: directive should link to llms.txt`,
+    );
+  }
+  const markdown = join('dist', file.replace(/\.html$/, '.md'));
+  if (redirect || /<meta name="robots" content="noindex"/.test(html)) {
+    assert(!existsSync(markdown), `${file}: unexpected Markdown version`);
+  } else {
+    assert(existsSync(markdown), `${file}: missing Markdown version`);
+    assert(
+      readFileSync(markdown, 'utf8')
+        .split('\n')
+        .slice(0, 5)
+        .join('\n')
+        .includes(llmsUrl),
+      `${file}: Markdown version should point to llms.txt near the top`,
+    );
+    markdownPages++;
   }
   assert.deepEqual(
     html.match(/<script\b[^>]*>/gi) ?? [],
@@ -103,6 +128,23 @@ assert(
     !sitemap.includes('/for-business'),
   'Redirects and errors must not be indexed.',
 );
+assert(existsSync('dist/llms.txt'), 'Missing llms.txt.');
+const llms = readFileSync('dist/llms.txt', 'utf8');
+assert(llms.startsWith('# '), 'llms.txt should start with a title.');
+assert.match(llms, /^> \S/m, 'llms.txt should contain a blockquote summary.');
+const keywords = readFileSync('dist/index.html', 'utf8').match(
+  /<meta name="keywords" content="([^"]+)"/,
+)?.[1];
+assert(keywords, 'The home page should declare keywords.');
+assert(
+  llms.includes(`\nKeywords: ${keywords}\n`),
+  'llms.txt should repeat the home page keywords.',
+);
+for (const match of llms.matchAll(/\]\(([^)\s]+)\)/g)) {
+  if (!match[1].startsWith(`${site.origin}${base}/`)) continue;
+  const path = new URL(match[1]).pathname.slice(base.length + 1);
+  assert(existsSync(join('dist', path)), `llms.txt: broken link ${match[1]}`);
+}
 for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   assert(
     match[1].startsWith(`${site.origin}${base}/`),
@@ -112,6 +154,10 @@ for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   assert(
     existsSync(join('dist', path, 'index.html')),
     `Missing sitemap page: ${path}`,
+  );
+  assert(
+    llms.includes(`(${match[1]}index.md)`),
+    `llms.txt should list ${match[1]}index.md`,
   );
 }
 assert(
@@ -136,5 +182,5 @@ for (const file of newsPages) {
   });
 }
 console.log(
-  `Checked ${files.length} HTML pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, and sitemap.`,
+  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, sitemap, and llms.txt.`,
 );

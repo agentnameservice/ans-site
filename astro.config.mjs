@@ -1,4 +1,5 @@
 import { defineConfig, envField } from 'astro/config';
+import agentDocs from './integrations/agent-docs.mjs';
 
 const site = new URL(process.env.SITE_URL || 'https://ansinfo.ai/');
 const base = site.pathname.replace(/\/$/, '');
@@ -14,6 +15,7 @@ export default defineConfig({
   base: site.pathname,
   output: 'static',
   trailingSlash: 'always',
+  integrations: [agentDocs()],
   redirects: {
     '/frameworks': `${base}/ecosystem/`,
     '/contact': `${base}/community/`,

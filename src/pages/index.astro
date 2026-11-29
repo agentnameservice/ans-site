@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import IdentityCard from '../components/IdentityCard.astro';
-import { url, organization, sdks } from '../data/site';
+import { url, organization, sdks, keywords } from '../data/site';
 ---
 
 <Base
   title="Verifiable identity for AI agents"
   description="Agent Name Service is an open specification for naming, discovering, and authenticating AI agents. Read the specification, try an implementation, or contribute."
+  keywords={keywords}
 >
   <section class="container hero">
     <div class="hero-copy">
