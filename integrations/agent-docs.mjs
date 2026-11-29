@@ -60,7 +60,7 @@ export const toMarkdown = (html, pageUrl) => {
       const text = singleLine(content);
       if (!text) return '';
       const target = new URL(node.getAttribute('href'), pageUrl).href;
-      const link = `[${text}](${target.replace(/[()]/g, '\\$&')})`;
+      const link = `[${text}](${target.replace(/[\\()]/g, '\\$&')})`;
       return content.includes('\n') ? `\n\n${link}\n\n` : link;
     },
   });

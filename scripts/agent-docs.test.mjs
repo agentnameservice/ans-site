@@ -81,6 +81,11 @@ test('toMarkdown converts the main landmark', async (t) => {
       expected: '[Name](https://example.org/wiki/Name_\\(service\\))\n',
     },
     {
+      name: 'a backslash in a link target is escaped',
+      main: '<p><a href="mailto:a\\b@example.com">Mail</a></p>',
+      expected: '[Mail](mailto:a\\\\b@example.com)\n',
+    },
+    {
       name: 'a root-relative link becomes absolute',
       main: '<p><a href="/docs/">Docs</a></p>',
       expected: '[Docs](https://example.com/docs/)\n',
