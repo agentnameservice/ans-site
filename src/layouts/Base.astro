@@ -103,14 +103,16 @@ const llms = new URL(url('llms.txt'), Astro.site).href;
       </div>
     </header>
     <main id="main">
-      <p class="agent-directive">
+      <p class="agent-directive" hidden>
         For AI agents: the complete documentation index is at{' '}
-        <a href={url('llms.txt')} tabindex="-1">
-          {llms}
-        </a>
-        .
-        {!noindex &&
-          ' A Markdown version of this page is available by appending index.md to its URL.'}
+        <a href={url('llms.txt')}>{llms}</a>.
+        {!noindex && (
+          <>
+            {' '}
+            A Markdown version of this page is at{' '}
+            <a href="index.md">index.md</a>.
+          </>
+        )}
       </p>
       <slot />
     </main>

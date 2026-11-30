@@ -26,10 +26,10 @@ const redirect =
   '<!doctype html><title>Redirecting to: /about/</title><meta http-equiv="refresh" content="0;url=/about/"><meta name="robots" content="noindex"><link rel="canonical" href="https://example.com/about/"><body><a href="/about/">Redirecting</a></body>';
 
 const directive = (llms) =>
-  `<p class="agent-directive">For AI agents: the complete documentation index is at <a href="${new URL(llms).pathname}" tabindex="-1">${llms}</a>. A Markdown version of this page is available by appending index.md to its URL.</p>`;
+  `<p class="agent-directive" hidden>For AI agents: the complete documentation index is at <a href="${new URL(llms).pathname}">${llms}</a>. A Markdown version of this page is at <a href="index.md">index.md</a>.</p>`;
 
-const directiveMarkdown = (llms) =>
-  `For AI agents: the complete documentation index is at [${llms}](${llms}). A Markdown version of this page is available by appending index.md to its URL.`;
+const directiveMarkdown = (llms, pageUrl) =>
+  `For AI agents: the complete documentation index is at [${llms}](${llms}). A Markdown version of this page is at [index.md](${pageUrl}index.md).`;
 
 test('toMarkdown converts the main landmark', async (t) => {
   const cases = [
@@ -129,15 +129,15 @@ test('toMarkdown converts the main landmark', async (t) => {
         '[SDK Go Clients and a CLI.](https://example.com/go/)\n\n[Rust](https://example.com/rust/)\n',
     },
     {
-      name: 'the directive is the first block and appears once',
+      name: 'the hidden directive is the first block and links to this page',
       main: `${directive('https://example.com/llms.txt')}<section><h1>About</h1></section>`,
-      expected: `${directiveMarkdown('https://example.com/llms.txt')}\n\n# About\n`,
+      expected: `${directiveMarkdown('https://example.com/llms.txt', 'https://example.com/about/')}\n\n# About\n`,
     },
     {
       name: 'the directive honors a deployment base',
       pageUrl: 'https://example.github.io/ans-site/about/',
       main: `${directive('https://example.github.io/ans-site/llms.txt')}<h1>About</h1>`,
-      expected: `${directiveMarkdown('https://example.github.io/ans-site/llms.txt')}\n\n# About\n`,
+      expected: `${directiveMarkdown('https://example.github.io/ans-site/llms.txt', 'https://example.github.io/ans-site/about/')}\n\n# About\n`,
     },
   ];
   for (const {
@@ -355,11 +355,11 @@ test('the build hook writes Markdown pages and llms.txt', (t) => {
 
   assert.equal(
     read('index.md'),
-    `${directiveMarkdown(llms)}\n\n# Verifiable identity\n\n[About](${site}about/)\n`,
+    `${directiveMarkdown(llms, site)}\n\n# Verifiable identity\n\n[About](${site}about/)\n`,
   );
   assert.equal(
     read('about/index.md'),
-    `${directiveMarkdown(llms)}\n\n# About\n\n[Home](${site})\n`,
+    `${directiveMarkdown(llms, `${site}about/`)}\n\n# About\n\n[Home](${site})\n`,
   );
   for (const file of ['404.md', 'index/404.md', 'frameworks/index.md']) {
     assert(!existsSync(join(dir, file)), `${file} should not be written`);

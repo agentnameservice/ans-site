@@ -49,11 +49,19 @@ for (const file of files) {
     assert.match(html, /<main id="main"/, `${file}: missing main landmark`);
     const directive = html
       .match(/<main\b.*?<h1\b/s)?.[0]
-      .match(/<p class="agent-directive">.*?<\/p>/s)?.[0];
-    assert(directive, `${file}: missing llms.txt directive before the h1`);
+      .match(/<p class="agent-directive" hidden>.*?<\/p>/s)?.[0];
+    assert(
+      directive,
+      `${file}: missing hidden llms.txt directive before the h1`,
+    );
     assert(
       directive.includes(`href="${base}/llms.txt"`),
       `${file}: directive should link to llms.txt`,
+    );
+    assert.equal(
+      directive.includes('href="index.md"'),
+      !/<meta name="robots" content="noindex"/.test(html),
+      `${file}: directive should link to the Markdown version only where one exists`,
     );
   }
   const markdown = join('dist', file.replace(/\.html$/, '.md'));
