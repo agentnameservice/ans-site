@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
-    "test": "node scripts/check-site.mjs",
+    "test": "node --test scripts/agent-docs.test.mjs && node scripts/check-site.mjs",
     "verify": "npm run format:check && npm run check && npm run build && npm test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -20,6 +20,7 @@
     "@astrojs/check": "0.9.12",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.2",
+    "turndown": "7.2.5",
     "typescript": "~6.0.3"
   },
   "engines": {
