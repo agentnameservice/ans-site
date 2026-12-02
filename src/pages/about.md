@@ -2,8 +2,8 @@
 layout: ../layouts/ContentPage.astro
 title: About ANS
 eyebrow: About the project
-heading: An open foundation for agent identity.
-description: Agent Name Service defines how agents register a domain-anchored identity, publish discovery information, and present evidence that peers can verify.
+heading: An open foundation for agent identity and trust.
+description: Agent Name Service defines how agents register a domain-anchored identity and prove it to peers. The ANS Trust Index defines the five dimensions a trust index scores them on and the signed evaluation it returns.
 ---
 
 ## What ANS provides
@@ -12,10 +12,26 @@ ANS combines domain control, certificates, and transparency records to help an
 application verify an agent's registered identity. Authentication checks identity,
 current registration status, and possession of the associated private key.
 
-The [published specifications](../docs/) are drafts under active development.
-The project includes a reference implementation, SDKs, and integrations with
+The ANS layers are drafts, and both [specifications](../docs/) are still evolving.
+The project includes reference implementations, SDKs, and integrations with
 different levels of maturity. See [implementations](../ecosystem/) for their scope
-and public source, and [how ANS works](../how-it-works/) for the protocol overview.
+and public source, and [how it works](../how-it-works/) for the overview.
+
+## What the ANS Trust Index provides
+
+The [ANS Trust Index](https://github.com/agentnameservice/trust-index-spec)
+defines the five dimensions a trust index scores a registered agent on: integrity,
+identity, solvency, behavior, and safety. A conforming trust index scores them from
+the agent's sealed transparency-log records and other signals, and returns a signed
+evaluation with a recommended profile and risk factors. The specification leaves the
+scoring method to each provider.
+
+The project publishes the specification and a reference implementation,
+[Agent Trust Discovery](https://github.com/agentnameservice/agent-trust-discovery).
+It does not operate a trust index. Any provider can run one, and
+two providers may score the same agent differently. This section describes the
+specification; see [what the reference implementation does today](../for-developers/#ans-trust-index-quickstart).
+An evaluation reports evidence, not a guarantee of behavior.
 
 ## Use cases
 
@@ -25,10 +41,13 @@ and public source, and [how ANS works](../how-it-works/) for the protocol overvi
   permissions to its identity before forwarding a request.
 - **Lifecycle operations:** detect expired or revoked registrations and manage
   changes to the certificates used by registered agents.
+- **Delegation decisions:** read a signed evaluation before handing an
+  authenticated agent a task, and limit what it may do when a dimension scores low.
 
-These are integration patterns. A platform must explicitly implement ANS verification
-and enforce the result. Registration does not automatically connect an agent to
-every assistant, marketplace, or directory.
+These are integration patterns. A platform must explicitly implement ANS
+verification, and any trust evaluation it relies on, and enforce the result.
+Registration does not automatically connect an agent to every assistant,
+marketplace, or directory.
 
 ## Identity and application policy
 
@@ -39,7 +58,8 @@ remain separate concerns.
 Sealed metadata digests can bind published metadata to a registration; they do not
 attest the code executing on a remote machine. Optional Verified Identities can
 add separately proven identity relationships where an implementation supports them.
-Trust evaluation is maintained as a separate project.
+A trust evaluation is not authentication: a trust index scores registered agents
+from their sealed records, and ANS authentication still establishes who the peer is.
 
 ## Project history
 
@@ -56,7 +76,7 @@ Meet the initial TSC and read about project stewardship on the
 
 ## Get involved
 
-[Try the reference implementation](../for-developers/),
-[read the specification](../docs/), or [make a contribution](../community/).
+[Try a reference implementation](../for-developers/),
+[read the specifications](../docs/), or [make a contribution](../community/).
 Project development takes place in the public
 [agentnameservice GitHub organization](https://github.com/agentnameservice).

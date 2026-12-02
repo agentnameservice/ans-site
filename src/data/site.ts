@@ -1,5 +1,8 @@
 export const organization = 'https://github.com/agentnameservice';
-export const specification = `${organization}/ans-spec`;
+export const ansSpecification = `${organization}/ans-spec`;
+export const trustIndexSpecification = `${organization}/trust-index-spec`;
+export const trustDiscovery = `${organization}/agent-trust-discovery`;
+export const governance = `${organization}/governance`;
 
 export const keywords = [
   'Agent identity',
@@ -9,6 +12,9 @@ export const keywords = [
   'agent authentication',
   'Agent Name Service',
   'ANS',
+  'agent trust',
+  'trust evaluation',
+  'ANS Trust Index',
 ];
 
 export const url = (path: string) =>
@@ -24,7 +30,7 @@ export const navigation = [
   { label: 'News', path: 'news/' },
 ];
 
-export const specs = [
+const specs = [
   {
     id: 'ANS-0',
     title: 'Identity',
@@ -73,6 +79,309 @@ export const specs = [
     description:
       'Peer identity, current status, and possession through mTLS or DPoP.',
     file: 'ans-6-agent-authentication.md',
+  },
+];
+
+interface Layer {
+  id: string;
+  title: string;
+  description: string;
+  file: string;
+}
+
+export interface Link {
+  label: string;
+  href: string;
+}
+
+export interface Part {
+  id: string;
+  title: string;
+  description: string;
+  href: string;
+}
+
+export interface Resource {
+  title: string;
+  description: string;
+  links: Link[];
+}
+
+export interface ReferenceImplementation {
+  name: string;
+  repository: string;
+  summary: string;
+  description: string;
+  status: string;
+  quickstart: string;
+}
+
+export const resourceCategories = [
+  { id: 'api', label: 'API and schemas' },
+  { id: 'examples', label: 'Worked examples' },
+  { id: 'profiles', label: 'Profiles' },
+  { id: 'security', label: 'Security' },
+] as const;
+
+export type ResourceCategory = (typeof resourceCategories)[number]['id'];
+
+export interface Specification {
+  name: string;
+  question: string;
+  summary: string;
+  document: Link;
+  parts: Part[];
+  resources: Record<ResourceCategory, Resource>;
+  implementation: ReferenceImplementation;
+}
+
+export const trustIndexDocument = `${trustIndexSpecification}/blob/main/TRUST_INDEX_SPEC.md`;
+
+export const specifications: Specification[] = [
+  {
+    name: 'ANS',
+    question: 'Who is this agent?',
+    summary:
+      'Agent Name Service defines how an agent registers a domain-anchored identity, publishes it for discovery, and proves it to a peer.',
+    document: {
+      label: 'Browse the ANS specification',
+      href: `${ansSpecification}/tree/main/spec`,
+    },
+    parts: specs.map((spec: Layer) => ({
+      id: spec.id,
+      title: spec.title,
+      description: spec.description,
+      href: `${ansSpecification}/blob/main/spec/${spec.file}`,
+    })),
+    resources: {
+      api: {
+        title: 'Registration and transparency',
+        description:
+          'Machine-readable OpenAPI definitions for the Registration Authority and Transparency Log, plus the V2 event schemas.',
+        links: [
+          {
+            label: 'Registration API',
+            href: `${ansSpecification}/blob/main/api/api-spec-v2.yaml`,
+          },
+          {
+            label: 'Transparency Log API',
+            href: `${ansSpecification}/blob/main/api/api-spec-tl-v2.yaml`,
+          },
+          {
+            label: 'Event and response schemas',
+            href: `${ansSpecification}/tree/main/api`,
+          },
+        ],
+      },
+      examples: {
+        title: 'Follow the artifacts',
+        description:
+          'Read registration, transparency, integrity-monitoring, and authentication examples alongside their specifications.',
+        links: [
+          {
+            label: 'Protocol examples',
+            href: `${ansSpecification}/tree/main/spec/examples`,
+          },
+          {
+            label: 'ans reference implementation',
+            href: `${organization}/ans`,
+          },
+        ],
+      },
+      profiles: {
+        title: 'Discovery and identity',
+        description:
+          'DNS publication profiles define discovery records. Optional identity profiles define additional proofs and their verification requirements.',
+        links: [
+          {
+            label: 'Discovery profiles',
+            href: `${ansSpecification}/tree/main/spec/discovery-profiles`,
+          },
+          {
+            label: 'Identity profiles',
+            href: `${ansSpecification}/tree/main/spec/identity-profiles`,
+          },
+        ],
+      },
+      security: {
+        title: 'Review the ANS assumptions',
+        description:
+          'The MAESTRO analysis maps threats and mitigations across the architecture. Each protocol layer also includes its security considerations.',
+        links: [
+          {
+            label: 'Security analysis',
+            href: `${ansSpecification}/blob/main/MAESTRO.md`,
+          },
+          {
+            label: 'Report a vulnerability',
+            href: `${ansSpecification}/blob/main/SECURITY.md`,
+          },
+        ],
+      },
+    },
+    implementation: {
+      name: 'Registration Authority and Transparency Log',
+      repository: `${organization}/ans`,
+      summary:
+        'A runnable registration lifecycle, transparency log, and offline verifier.',
+      description:
+        'A Go implementation of the registration lifecycle and transparency services, with local demos and an offline verifier. Run it to understand the protocol or evaluate your own deployment.',
+      status:
+        'Reference implementation. The local demo uses development keys and skips public DNS checks.',
+      quickstart: 'for-developers/#ans-quickstart',
+    },
+  },
+  {
+    name: 'ANS Trust Index',
+    question: 'How far should I trust it?',
+    summary:
+      'The ANS Trust Index defines the five dimensions a trust index scores a registered agent on and the signed evaluation it returns.',
+    document: {
+      label: 'Read the ANS Trust Index specification',
+      href: trustIndexDocument,
+    },
+    parts: [
+      {
+        id: '§1',
+        title: 'Introduction',
+        description:
+          'Purpose, terminology, conformance levels, and how it uses ANS records.',
+        href: `${trustIndexDocument}#1-introduction`,
+      },
+      {
+        id: '§2',
+        title: 'Trust model',
+        description:
+          'Five dimensions, the Trust Vector, recommended profiles, and signal decay.',
+        href: `${trustIndexDocument}#2-trust-model`,
+      },
+      {
+        id: '§3',
+        title: 'Trust Manifest',
+        description:
+          'Required and optional fields, signal blocks, and signal versioning.',
+        href: `${trustIndexDocument}#3-trust-manifest`,
+      },
+      {
+        id: '§4',
+        title: 'Credential formats',
+        description:
+          'X.509 certificates, Verifiable Credentials, zero-knowledge proofs, and delegation.',
+        href: `${trustIndexDocument}#4-credential-formats`,
+      },
+      {
+        id: '§5',
+        title: 'Identity model',
+        description: 'Identity grades, principal binding, and inherited trust.',
+        href: `${trustIndexDocument}#5-identity-model`,
+      },
+      {
+        id: '§6',
+        title: 'Verification tiers',
+        description: 'Bronze, Silver, and Gold checks a verifier can perform.',
+        href: `${trustIndexDocument}#6-verification-tiers`,
+      },
+      {
+        id: '§7',
+        title: 'Trust Evaluation API',
+        description: 'Request and response formats, freshness, and caching.',
+        href: `${trustIndexDocument}#7-trust-evaluation-api`,
+      },
+      {
+        id: '§8',
+        title: 'Federation',
+        description:
+          'Portable manifests, negative reputation sharing, and dispute resolution.',
+        href: `${trustIndexDocument}#8-federation`,
+      },
+      {
+        id: '§9',
+        title: 'Security considerations',
+        description: 'Threat model, quantum resistance, and liability.',
+        href: `${trustIndexDocument}#9-security-considerations`,
+      },
+    ],
+    resources: {
+      api: {
+        title: 'Evaluation and manifest',
+        description:
+          'The Trust Evaluation API and the two normative JSON Schemas: the Trust Manifest a trust index accepts and the evaluation it returns.',
+        links: [
+          {
+            label: 'Trust Evaluation API',
+            href: `${trustIndexDocument}#7-trust-evaluation-api`,
+          },
+          {
+            label: 'Trust Manifest schema',
+            href: `${trustIndexDocument}#appendix-a-full-trust-manifest-json-schema-normative`,
+          },
+          {
+            label: 'Evaluation payload schema',
+            href: `${trustIndexDocument}#appendix-b-trust-evaluation-payload-schema-normative`,
+          },
+        ],
+      },
+      examples: {
+        title: 'Follow a scored agent',
+        description:
+          'Agent Trust Discovery, the reference implementation, walks through scoring a set of sample agents and documents its search API and its extension points.',
+        links: [
+          {
+            label: 'Agent Trust Discovery walkthrough',
+            href: `${trustDiscovery}#quickstart-offline-deterministic`,
+          },
+          {
+            label: 'Agent Trust Discovery search API',
+            href: `${trustDiscovery}/blob/main/spec/api-spec-search.yaml`,
+          },
+          {
+            label: 'Agent Trust Discovery signal guides',
+            href: `${trustDiscovery}/tree/main/docs`,
+          },
+        ],
+      },
+      profiles: {
+        title: 'Profiles and signals',
+        description:
+          'Recommended profiles classify what an agent is suited for. Signal versioning defines how new signal types enter and old ones retire.',
+        links: [
+          {
+            label: 'Recommended profiles',
+            href: `${trustIndexDocument}#23-recommended-profiles`,
+          },
+          {
+            label: 'Signal versioning',
+            href: `${trustIndexDocument}#34-signal-versioning-lifecycle`,
+          },
+        ],
+      },
+      security: {
+        title: 'Review the trust model assumptions',
+        description:
+          'The security considerations cover the threat model for a trust index, from signing key compromise to review manipulation.',
+        links: [
+          {
+            label: 'Security considerations',
+            href: `${trustIndexDocument}#9-security-considerations`,
+          },
+          {
+            label: 'Report a vulnerability',
+            href: `${trustIndexSpecification}/blob/main/SECURITY.md`,
+          },
+        ],
+      },
+    },
+    implementation: {
+      name: 'Agent Trust Discovery',
+      repository: trustDiscovery,
+      summary:
+        'A runnable trust index that scores registered agents and explains every score.',
+      description:
+        'A Go reference implementation of a trust index. It indexes registered agents, scores them from imported observations, and serves the result through a search API with an explanation for each signal.',
+      status:
+        'Reference implementation, not production. It scores two of the five dimensions and returns unsigned evaluations.',
+      quickstart: 'for-developers/#ans-trust-index-quickstart',
+    },
   },
 ];
 

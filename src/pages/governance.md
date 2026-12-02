@@ -61,17 +61,17 @@ provide local details and review routing.
 
 <div class="table-wrap" role="region" aria-label="Repository maintenance responsibilities" tabindex="0">
 
-| Area                                                   | Repository                                                                         | Responsible team                      |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------- |
-| ANS specifications and schemas                         | [ans-spec](https://github.com/agentnameservice/ans-spec)                           | Specification maintainers             |
-| Registration Authority, Transparency Log, and verifier | [ans](https://github.com/agentnameservice/ans)                                     | Reference implementation maintainers  |
-| Go SDK and CLI                                         | [ans-sdk-go](https://github.com/agentnameservice/ans-sdk-go)                       | Go SDK maintainers                    |
-| Rust SDK                                               | [ans-sdk-rust](https://github.com/agentnameservice/ans-sdk-rust)                   | Rust SDK maintainers                  |
-| Java SDK                                               | [ans-sdk-java](https://github.com/agentnameservice/ans-sdk-java)                   | Java SDK maintainers                  |
-| Gateway authentication                                 | [ans-gateway-auth](https://github.com/agentnameservice/ans-gateway-auth)           | Gateway authentication maintainers    |
-| OpenShell integration                                  | [ans-openshell](https://github.com/agentnameservice/ans-openshell)                 | OpenShell integration maintainers     |
-| Trust evaluation specification                         | [trust-index-spec](https://github.com/agentnameservice/trust-index-spec)           | Trust Index specification maintainers |
-| Trust discovery implementation                         | [agent-trust-discovery](https://github.com/agentnameservice/agent-trust-discovery) | Trust discovery maintainers           |
+| Area                                                                                 | Repository                                                                         | Responsible team                                     |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| ANS specification and schemas                                                        | [ans-spec](https://github.com/agentnameservice/ans-spec)                           | ANS specification maintainers                        |
+| ANS Trust Index specification                                                        | [trust-index-spec](https://github.com/agentnameservice/trust-index-spec)           | ANS Trust Index specification maintainers            |
+| ANS reference implementation: Registration Authority, Transparency Log, and verifier | [ans](https://github.com/agentnameservice/ans)                                     | ANS reference implementation maintainers             |
+| ANS Trust Index reference implementation: Agent Trust Discovery                      | [agent-trust-discovery](https://github.com/agentnameservice/agent-trust-discovery) | ANS Trust Index reference implementation maintainers |
+| Go SDK and CLI                                                                       | [ans-sdk-go](https://github.com/agentnameservice/ans-sdk-go)                       | Go SDK maintainers                                   |
+| Rust SDK                                                                             | [ans-sdk-rust](https://github.com/agentnameservice/ans-sdk-rust)                   | Rust SDK maintainers                                 |
+| Java SDK                                                                             | [ans-sdk-java](https://github.com/agentnameservice/ans-sdk-java)                   | Java SDK maintainers                                 |
+| Gateway authentication                                                               | [ans-gateway-auth](https://github.com/agentnameservice/ans-gateway-auth)           | Gateway authentication maintainers                   |
+| OpenShell integration                                                                | [ans-openshell](https://github.com/agentnameservice/ans-openshell)                 | OpenShell integration maintainers                    |
 
 </div>
 
@@ -84,6 +84,10 @@ explains how people become members, reviewers, and maintainers.
 Changes go through pull requests with explicit review, required checks, and
 Developer Certificate of Origin sign-offs. A repository maintainer merges ordinary
 technical changes. Silence does not count as approval of code or specification text.
+
+Both specification repositories label each change editorial or normative. The
+additional review requirements for normative changes apply to `ans-spec`; pull
+requests in `trust-index-spec` follow the code review rules.
 
 Changes to normative specification requirements, public interfaces, verification
 logic, and release tooling have additional review requirements. Some project-wide
