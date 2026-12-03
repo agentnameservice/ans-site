@@ -3,18 +3,20 @@ layout: ../layouts/ContentPage.astro
 title: Community
 eyebrow: Community
 heading: Help build ANS.
-description: Contribute code, improve the specification, test an integration, or help another developer get started. Participation is open to everyone.
+description: Contribute code, improve the specifications, test an integration, or help another developer get started. Participation is open to everyone.
 ---
 
 ## General questions
 
-For general questions about ANS, email [contact@ansinfo.ai](mailto:contact@ansinfo.ai).
+For general questions about ANS or the ANS Trust Index, email [contact@ansinfo.ai](mailto:contact@ansinfo.ai).
 
 ## Start with a contribution
 
-- **Improve the specification.** Report an ambiguity, discuss a requirement, or
+- **Improve the specifications.** Report an ambiguity, discuss a requirement, or
   propose an interoperable extension in the
-  [specification repository](https://github.com/agentnameservice/ans-spec/issues).
+  [ANS specification](https://github.com/agentnameservice/ans-spec/issues) or the
+  [ANS Trust Index specification](https://github.com/agentnameservice/trust-index-spec/issues)
+  issue tracker.
 - **Build and test.** Choose an [implementation or SDK](../ecosystem/), try it in
   your environment, and report reproducible issues in its repository.
 - **Improve the documentation.** Clarify an example, correct a link, or explain a
@@ -22,11 +24,11 @@ For general questions about ANS, email [contact@ansinfo.ai](mailto:contact@ansin
 - **Review and help.** Review a proposed change, reproduce an issue, or answer a
   question. These contributions are part of maintaining the project.
 
-Read the target repository's contribution guide before submitting a pull request.
-The [ANS contribution guide](https://github.com/agentnameservice/ans-spec/blob/main/CONTRIBUTING.md)
-covers the specification workflow. Sign off your commits under the Developer
-Certificate of Origin and follow the project's
-[Code of Conduct](https://github.com/agentnameservice/ans-spec/blob/main/CODE_OF_CONDUCT.md).
+Read the [ANS contribution guide](https://github.com/agentnameservice/.github/blob/main/CONTRIBUTING.md)
+before submitting a pull request. It applies to every repository, and each
+repository's own guide adds its requirements. Sign off your commits under the
+Developer Certificate of Origin and follow the project's
+[Code of Conduct](https://github.com/agentnameservice/governance/blob/main/CODE_OF_CONDUCT.md).
 
 ## Where discussion happens
 
@@ -58,9 +60,16 @@ Document limitations and distinguish examples and research previews from support
 releases. A working integration should explain where verification is enforced and
 what changes when it fails.
 
+For a signal or a signal source for Agent Trust Discovery, state where the evidence
+comes from, which records are signed, and what the score is when evidence is missing.
+
 ## Report sensitive issues through the right channel
 
 Follow the affected repository's security policy for suspected vulnerabilities.
-Start with the [specification security policy](https://github.com/agentnameservice/ans-spec/blob/main/SECURITY.md)
-or find the affected project in the [implementation directory](../ecosystem/).
-Use the reporting process in the Code of Conduct for conduct concerns.
+Each specification has its own policy: the
+[ANS specification](https://github.com/agentnameservice/ans-spec/blob/main/SECURITY.md)
+and the [ANS Trust Index specification](https://github.com/agentnameservice/trust-index-spec/blob/main/SECURITY.md).
+The project-wide [security policy](https://github.com/agentnameservice/governance/blob/main/SECURITY.md)
+describes the reporting process. To find another affected project, use the
+[implementation directory](../ecosystem/). Use the reporting process in the Code
+of Conduct for conduct concerns.

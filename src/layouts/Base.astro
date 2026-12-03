@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { SITE_ANALYTICS_ID } from 'astro:env/server';
 import Mark from '../components/Mark.astro';
-import { navigation, organization, specification, url } from '../data/site';
+import { navigation, organization, governance, url } from '../data/site';
 interface Props {
   title: string;
   description: string;
@@ -126,9 +126,9 @@ const llms = new URL(url('llms.txt'), Astro.site).href;
             </span>
           </a>
           <p>
-            Verifiable identity for an
+            Verifiable identity and trust
             <br />
-            open agent ecosystem.
+            for an open agent ecosystem.
           </p>
         </div>
         <div>
@@ -148,10 +148,10 @@ const llms = new URL(url('llms.txt'), Astro.site).href;
           <h2>Participate</h2>
           <a href={url('community/')}>Community</a>
           <a href="mailto:contact@ansinfo.ai">contact@ansinfo.ai</a>
-          <a href={`${specification}/blob/main/CONTRIBUTING.md`}>
+          <a href={`${organization}/.github/blob/main/CONTRIBUTING.md`}>
             Contribution guide ↗
           </a>
-          <a href={`${specification}/blob/main/SECURITY.md`}>
+          <a href={`${governance}/blob/main/SECURITY.md`}>
             Report a vulnerability ↗
           </a>
         </div>

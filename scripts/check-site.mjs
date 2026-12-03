@@ -18,6 +18,29 @@ const files = readdirSync('dist', { recursive: true }).filter((file) =>
 );
 const titles = new Set();
 const llmsUrl = `${site.origin}${base}/llms.txt`;
+const upstreamTitle = 'Trust Index Open Specification';
+const trustIndexLink =
+  /href="https:\/\/github\.com\/agentnameservice\/(?:trust-index-spec|agent-trust-discovery)\b/;
+const bothSpecifications = [
+  '',
+  'for-developers/',
+  'docs/',
+  'how-it-works/',
+  'ecosystem/',
+  'about/',
+];
+const mainOf = (file) =>
+  readFileSync(join('dist', file), 'utf8').match(/<main\b.*<\/main>/s)[0];
+const textOf = (html) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replaceAll('&nbsp;', ' ')
+    .replace(/\s+/g, ' ');
+const classCount = (file, name) =>
+  mainOf(file)
+    .match(/class="[^"]*"/g)
+    .filter((attribute) => attribute.slice(7, -1).split(/\s+/).includes(name))
+    .length;
 let links = 0;
 let markdownPages = 0;
 
@@ -47,6 +70,13 @@ for (const file of files) {
       `${file}: missing canonical`,
     );
     assert.match(html, /<main id="main"/, `${file}: missing main landmark`);
+    if (!file.startsWith('news/')) {
+      assert.doesNotMatch(
+        textOf(mainOf(file)).replaceAll(upstreamTitle, ''),
+        /(?<!ANS )Trust Index/,
+        `${file}: write "ANS Trust Index", not "Trust Index"`,
+      );
+    }
     const directive = html
       .match(/<main\b.*?<h1\b/s)?.[0]
       .match(/<p class="agent-directive" hidden>.*?<\/p>/s)?.[0];
@@ -168,6 +198,39 @@ for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     `llms.txt should list ${match[1]}index.md`,
   );
 }
+for (const page of bothSpecifications) {
+  assert.match(
+    mainOf(join(page, 'index.html')),
+    trustIndexLink,
+    `${page || 'home'}: should link to the ANS Trust Index specification or its reference implementation`,
+  );
+  const entry = llms
+    .split('\n')
+    .find((line) => line.includes(`(${site.origin}${base}/${page}index.md)`));
+  assert(
+    entry?.includes('ANS Trust Index'),
+    `llms.txt: the ${page || 'home'} entry should name the ANS Trust Index.`,
+  );
+}
+assert.equal(
+  classCount('index.html', 'example-figure'),
+  2,
+  'The home hero should show an identity card and a trust evaluation card.',
+);
+assert.equal(
+  classCount('docs/index.html', 'spec-column'),
+  2,
+  'Documentation should show the two specifications side by side.',
+);
+assert.equal(
+  classCount('docs/index.html', 'spec-parts'),
+  2,
+  'Each specification column should list its parts.',
+);
+assert(
+  llms.match(/^> .*$/m)[0].includes('ANS Trust Index'),
+  'The llms.txt summary should name the ANS Trust Index.',
+);
 assert(
   readFileSync('dist/robots.txt', 'utf8').includes(
     `${site.origin}${base}/sitemap.xml`,

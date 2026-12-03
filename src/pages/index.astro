@@ -1,47 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
 import IdentityCard from '../components/IdentityCard.astro';
-import { url, organization, sdks, keywords } from '../data/site';
+import TrustCard from '../components/TrustCard.astro';
+import {
+  url,
+  organization,
+  sdks,
+  keywords,
+  specifications,
+} from '../data/site';
 ---
 
 <Base
-  title="Verifiable identity for AI agents"
-  description="Agent Name Service is an open specification for naming, discovering, and authenticating AI agents. Read the specification, try an implementation, or contribute."
+  title="Verifiable identity and trust for AI agents"
+  description="Agent Name Service (ANS) is an open specification for naming, discovering, and authenticating AI agents. The ANS Trust Index is an open specification for scoring how far to trust them."
   keywords={keywords}
 >
   <section class="container hero">
-    <div class="hero-copy">
-      <p class="eyebrow">
-        <span class="status-dot"></span> Agent Name Service{' '}
-        <span class="eyebrow-affiliation">A Linux Foundation project</span>
-      </p>
-      <h1>
-        Verifiable identity
-        <br />
-        <em>for AI agents.</em>
-      </h1>
-      <p class="lead">
-        ANS is an open specification for naming (agent identity, AI identity),
-        discovering, and authenticating AI agents. It connects domain names,
-        certificates, and transparency records so peers can verify who they are
-        communicating with.
-      </p>
-      <div class="actions">
-        <a class="button" href={url('docs/')}>
-          Read the specification <span aria-hidden="true">→</span>
-        </a>
-        <a class="text-link" href={url('for-developers/')}>
-          Try an implementation <span aria-hidden="true">→</span>
-        </a>
-        <a class="text-link" href={url('community/')}>
-          Contribute <span aria-hidden="true">→</span>
-        </a>
+    <div class="hero-intro">
+      <div>
+        <p class="eyebrow">
+          <span class="status-dot"></span> Agent Name Service{' '}
+          <span class="eyebrow-affiliation">A Linux Foundation project</span>
+        </p>
+        <h1>
+          Verifiable identity
+          <br />
+          <em>and trust for AI agents.</em>
+        </h1>
       </div>
-      <p class="hero-footnote">
-        The published specifications are drafts under active development.
-      </p>
+      <div class="hero-copy">
+        <p class="lead">
+          ANS is an open specification for naming (agent identity, AI identity),
+          discovering, and authenticating AI agents. The ANS Trust Index is an
+          open specification for scoring a registered agent on five dimensions,
+          so a client can decide how far to trust it.
+        </p>
+        <div class="actions">
+          <a class="button" href={url('docs/')}>
+            Read the specifications <span aria-hidden="true">→</span>
+          </a>
+          <a class="text-link" href={url('for-developers/')}>
+            Try an implementation <span aria-hidden="true">→</span>
+          </a>
+          <a class="text-link" href={url('community/')}>
+            Contribute <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="hero-footnote">
+          The ANS layers are drafts, and both specifications are still evolving.
+        </p>
+      </div>
     </div>
-    <IdentityCard />
+    <div class="hero-cards">
+      <IdentityCard />
+      <TrustCard />
+    </div>
   </section>
   <section
     class="container section section-border video-overview"
@@ -49,14 +63,15 @@ import { url, organization, sdks, keywords } from '../data/site';
     aria-labelledby="video-heading"
   >
     <div>
-      <p class="eyebrow">Watch the overview</p>
+      <p class="eyebrow">Watch the ANS overview</p>
       <h2 id="video-heading">What is ANS?</h2>
       <p id="video-summary">
         A short introduction to agent identity and why it matters when AI agents
         interact.
       </p>
       <a class="text-link" href={url('how-it-works/')}>
-        Explore how ANS works <span aria-hidden="true">→</span>
+        See how ANS and the ANS Trust Index work{' '}
+        <span aria-hidden="true">→</span>
       </a>
     </div>
     <figure>
@@ -96,26 +111,33 @@ import { url, organization, sdks, keywords } from '../data/site';
     <div class="section-heading">
       <div>
         <p class="eyebrow">Implementations</p>
-        <h2>Build with ANS.</h2>
+        <h2>Run both on your machine.</h2>
       </div>
       <p>
-        Run the Registration Authority and Transparency Log locally, inspect a
-        registration, and verify its receipt. Use an SDK to bring verification
-        into your application.
+        Each specification has a reference implementation. Register an agent and
+        verify its receipt, then score a set of sample agents and read how each
+        score was reached.
       </p>
     </div>
-    <div class="implementation-intro">
-      <div>
-        <h3>Reference implementation</h3>
-        <p>
-          A runnable registration lifecycle, transparency log, and offline
-          verifier.
-        </p>
+    {specifications.map(({ name, implementation }) => (
+      <div class="implementation-intro">
+        <div>
+          <p class="eyebrow spec-label">{name}</p>
+          <h3>{implementation.name}</h3>
+          <p>{implementation.summary}</p>
+          <p class="implementation-status">{implementation.status}</p>
+        </div>
+        <div class="implementation-actions">
+          <a class="button secondary" href={url(implementation.quickstart)}>
+            Get started <span aria-hidden="true">→</span>
+          </a>
+          <a class="text-link" href={implementation.repository}>
+            Source <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
-      <a class="button secondary" href={url('for-developers/')}>
-        Get started <span aria-hidden="true">→</span>
-      </a>
-    </div>
+    ))}
+    <p class="eyebrow sdk-label">ANS SDKs</p>
     <div class="sdk-grid">
       {sdks.map((sdk) => (
         <a class="resource-card" href={`${organization}/${sdk.repo}`}>
@@ -142,7 +164,10 @@ import { url, organization, sdks, keywords } from '../data/site';
           <p class="eyebrow">Community & governance</p>
           <h2>Participate in the project.</h2>
         </div>
-        <p>ANS develops through public specifications, code, and decisions.</p>
+        <p>
+          ANS and the ANS Trust Index develop through public specifications,
+          code, and decisions.
+        </p>
       </div>
       <div class="three-columns principles">
         <article>
@@ -189,7 +214,8 @@ import { url, organization, sdks, keywords } from '../data/site';
   </section>
   <section class="container section closing-note">
     <p>
-      ANS establishes identity. Applications still decide what a peer may do.
+      ANS establishes identity. The ANS Trust Index helps you decide how far to
+      trust it. Your application still decides what a peer may do.
     </p>
     <a class="text-link" href={url('how-it-works/')}>
       How verification works <span aria-hidden="true">→</span>
