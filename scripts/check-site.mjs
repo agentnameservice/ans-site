@@ -30,7 +30,7 @@ const bothSpecifications = [
   'about/',
 ];
 const mainOf = (file) =>
-  readFileSync(join('dist', file), 'utf8').match(/<main\b.*<\/main>/s)[0];
+  readFileSync(join('dist', file), 'utf8').match(/<main[\s>].*<\/main>/s)[0];
 const textOf = (html) =>
   html
     .replace(/<[^>]+>/g, ' ')
@@ -41,6 +41,53 @@ const classCount = (file, name) =>
     .match(/class="[^"]*"/g)
     .filter((attribute) => attribute.slice(7, -1).split(/\s+/).includes(name))
     .length;
+const tagsOf = (html) =>
+  html.match(/<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi) ?? [];
+const idOf = (tag) => tag.match(/\sid="([^"]*)"/)?.[1];
+const hasEventHandler = (tag) =>
+  /[\s/]on[a-z]+\s*=/i.test(tag.replace(/"[^"]*"|'[^']*'/g, ' '));
+const count = (text, pattern) => text.match(pattern)?.length ?? 0;
+const isInside = (before, element) =>
+  count(before, new RegExp(`<${element}[\\s>]`, 'g')) >
+  count(before, new RegExp(`</${element}>`, 'g'));
+const checkHeadings = (file) => {
+  const main = mainOf(file);
+  for (const match of main.matchAll(
+    /<h([23])(?=[\s>])((?:"[^"]*"|'[^']*'|[^'">])*)>(.*?)<\/h\1>/gs,
+  )) {
+    const [, level, attributes, inner] = match;
+    const name = `${file}: h${level} "${textOf(inner).trim()}"`;
+    assert.doesNotMatch(
+      inner,
+      /<h[1-6][\s>]/,
+      `${name} should close before the next heading starts`,
+    );
+    const id = idOf(attributes);
+    const anchors = count(inner, /<a[\s>]/g);
+    const linked = inner.includes('class="heading-link"');
+    if (id === undefined) {
+      const before = main.slice(0, match.index);
+      assert(
+        level === '3' ||
+          anchors > 0 ||
+          isInside(before, 'a') ||
+          isInside(before, 'figure'),
+        `${name} needs an id so readers can link to the section`,
+      );
+      assert(!linked, `${name} has a link but no id`);
+      continue;
+    }
+    assert.match(id, /^[^\s"'<>&#%]+$/, `${name} has an unusable id`);
+    if (anchors > 0 && !linked) continue;
+    assert(
+      anchors === 1 &&
+        count(inner, /<\/a>/g) === 1 &&
+        inner.startsWith(`<a class="heading-link" href="#${id}">`) &&
+        inner.endsWith('</a>'),
+      `${name}: the heading text should be one link to #${id}`,
+    );
+  }
+};
 let links = 0;
 let markdownPages = 0;
 
@@ -48,6 +95,7 @@ assert(files.length > 0, 'Build the site before checking it.');
 for (const file of files) {
   const html = readFileSync(join('dist', file), 'utf8');
   const redirect = /http-equiv="refresh"/i.test(html);
+  const tags = tagsOf(html);
   const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
   assert(title, `${file}: missing title`);
   if (!redirect) {
@@ -70,6 +118,13 @@ for (const file of files) {
       `${file}: missing canonical`,
     );
     assert.match(html, /<main id="main"/, `${file}: missing main landmark`);
+    const ids = tags.map(idOf).filter((id) => id !== undefined);
+    const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+    assert(
+      repeated.length === 0,
+      `${file}: id used more than once: ${repeated.join(', ')}`,
+    );
+    checkHeadings(file);
     if (!file.startsWith('news/')) {
       assert.doesNotMatch(
         textOf(mainOf(file)).replaceAll(upstreamTitle, ''),
@@ -99,13 +154,17 @@ for (const file of files) {
     assert(!existsSync(markdown), `${file}: unexpected Markdown version`);
   } else {
     assert(existsSync(markdown), `${file}: missing Markdown version`);
+    const lines = readFileSync(markdown, 'utf8').split('\n');
     assert(
-      readFileSync(markdown, 'utf8')
-        .split('\n')
-        .slice(0, 5)
-        .join('\n')
-        .includes(llmsUrl),
+      lines.slice(0, 5).join('\n').includes(llmsUrl),
       `${file}: Markdown version should point to llms.txt near the top`,
+    );
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+    assert(
+      !lines.some(
+        (line) => /^#{2,3} /.test(line) && line.includes(`](${canonical}#`),
+      ),
+      `${file}: Markdown headings should not link to themselves`,
     );
     markdownPages++;
   }
@@ -120,6 +179,10 @@ for (const file of files) {
     `${file}: unexpected noscript content`,
   );
   assert(!/<iframe\b|<form\b/i.test(html), `${file}: unexpected embed or form`);
+  assert(
+    !tags.some(hasEventHandler),
+    `${file}: unexpected inline event handler`,
+  );
   for (const match of html.matchAll(/<img\b[^>]*>/g)) {
     assert(/\balt="[^"]*"/.test(match[0]), `${file}: image without alt text`);
   }
