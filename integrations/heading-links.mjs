@@ -8,7 +8,7 @@ const heading = new RegExp(
   'gs',
 );
 const tag = new RegExp(String.raw`<\/?[a-z]${tagBody}>`, 'gi');
-const idAttribute = /\sid="([^"]*)"/;
+const idAttribute = new RegExp(String.raw`^${tagBody}?\sid="([^"]*)"`);
 const safeId = /^[^\s"'<>&#%]+$/;
 
 const count = (text, pattern) => text.match(pattern)?.length ?? 0;

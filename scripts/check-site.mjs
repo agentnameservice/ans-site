@@ -43,7 +43,8 @@ const classCount = (file, name) =>
     .length;
 const tagsOf = (html) =>
   html.match(/<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi) ?? [];
-const idOf = (tag) => tag.match(/\sid="([^"]*)"/)?.[1];
+const idOf = (tag) =>
+  tag.match(/^(?:"[^"]*"|'[^']*'|[^'">])*?\sid="([^"]*)"/)?.[1];
 const hasEventHandler = (tag) =>
   /[\s/]on[a-z]+\s*=/i.test(tag.replace(/"[^"]*"|'[^']*'/g, ' '));
 const count = (text, pattern) => text.match(pattern)?.length ?? 0;

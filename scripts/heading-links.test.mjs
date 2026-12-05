@@ -59,6 +59,16 @@ test('linkHeadings makes the text of a heading with an id a link to it', async (
       expected: '<h2 data-id="a">Name</h2>',
     },
     {
+      name: 'id-like text inside another attribute is not the id',
+      main: `<h2 title='Example id="wrong"' id="right">Section</h2>`,
+      expected: `<h2 title='Example id="wrong"' id="right">${linked('right', 'Section')}</h2>`,
+    },
+    {
+      name: 'id-like text inside an attribute of a heading without an id',
+      main: `<h2 title='Example id="wrong"'>Section</h2>`,
+      expected: `<h2 title='Example id="wrong"'>Section</h2>`,
+    },
+    {
       name: 'an id with punctuation',
       main: '<h2 id="c++(v1.0)?">C++</h2>',
       expected: `<h2 id="c++(v1.0)?">${linked('c++(v1.0)?', 'C++')}</h2>`,
