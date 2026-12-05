@@ -1,5 +1,6 @@
 import { defineConfig, envField } from 'astro/config';
 import agentDocs from './integrations/agent-docs.mjs';
+import headingLinks from './integrations/heading-links.mjs';
 
 const site = new URL(process.env.SITE_URL || 'https://ansinfo.ai/');
 const base = site.pathname.replace(/\/$/, '');
@@ -15,7 +16,8 @@ export default defineConfig({
   base: site.pathname,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [agentDocs()],
+  // Order matters: the Markdown copies are written before headings become links.
+  integrations: [agentDocs(), headingLinks()],
   redirects: {
     '/frameworks': `${base}/ecosystem/`,
     '/contact': `${base}/community/`,

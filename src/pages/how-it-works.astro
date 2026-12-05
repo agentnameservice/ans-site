@@ -29,8 +29,8 @@ const trustIndex = specifications[1];
       </a>
     </div>
   </PageIntro>
-  <section class="container content-section half-intro" id="ans">
-    <h2>ANS: who is this agent?</h2>
+  <section class="container content-section">
+    <h2 id="ans">ANS: who is this agent?</h2>
     <p>
       ANS combines domain control, certificates, and a transparency log so a
       peer can verify an agent’s registered identity.
@@ -39,7 +39,7 @@ const trustIndex = specifications[1];
   <section class="container content-section split-content">
     <div>
       <p class="eyebrow">The lifecycle</p>
-      <h2>
+      <h2 id="lifecycle">
         Register. Publish.
         <br />
         Discover. Verify.
@@ -101,7 +101,7 @@ const trustIndex = specifications[1];
     </ol>
   </section>
   <section class="container content-section">
-    <h2>Three proofs. One authenticated identity.</h2>
+    <h2 id="proofs">Three proofs. One authenticated identity.</h2>
     <div class="three-columns principles">
       <article>
         <span class="step-number">01</span>
@@ -131,7 +131,9 @@ const trustIndex = specifications[1];
     </div>
   </section>
   <section class="container content-section">
-    <h2>Choose the proof that fits your connection.</h2>
+    <h2 id="authentication-methods">
+      Choose the proof that fits your connection.
+    </h2>
     <p>
       ANS-6 defines two caller authentication methods with equal standing in the
       published specification. Both require identity and current-status checks.
@@ -169,7 +171,7 @@ const trustIndex = specifications[1];
     </p>
   </section>
   <section class="container content-section">
-    <h2>DNS is discovery, with verifiable bindings.</h2>
+    <h2 id="dns">DNS is discovery, with verifiable bindings.</h2>
     <p>
       The current V2 registration model defaults to <code>ANS_DNSAID</code>.{' '}
       <code>ANS_TXT</code> is an explicit option. Publish the records returned
@@ -230,8 +232,8 @@ const trustIndex = specifications[1];
       </a>
     </p>
   </section>
-  <section class="container content-section half-intro" id="ans-trust-index">
-    <h2>ANS Trust Index: how far should I trust it?</h2>
+  <section class="container content-section">
+    <h2 id="ans-trust-index">ANS Trust Index: how far should I trust it?</h2>
     <p>
       The ANS Trust Index defines the five dimensions a trust index scores a
       registered agent on and the signed evaluation it returns. It leaves the
@@ -251,7 +253,7 @@ const trustIndex = specifications[1];
   <section class="container content-section split-content">
     <div>
       <p class="eyebrow">The evaluation</p>
-      <h2>
+      <h2 id="evaluation">
         Collect. Score.
         <br />
         Sign. Verify.
@@ -315,7 +317,7 @@ const trustIndex = specifications[1];
     </ol>
   </section>
   <section class="container content-section">
-    <h2>Five dimensions. One vector.</h2>
+    <h2 id="dimensions">Five dimensions. One vector.</h2>
     <p>
       The specification defines five signal categories. A conforming trust index
       evaluates all of them and does not collapse them into fewer.
@@ -362,7 +364,9 @@ const trustIndex = specifications[1];
     </p>
   </section>
   <section class="container content-section">
-    <h2>A profile says what an agent is suited for.</h2>
+    <h2 id="recommended-profiles">
+      A profile says what an agent is suited for.
+    </h2>
     <p>
       An evaluation includes a recommended profile. Read it together with the
       vector and the risk factors, and apply your own thresholds.
@@ -418,7 +422,7 @@ const trustIndex = specifications[1];
   <section class="container content-section split-content">
     <div>
       <p class="eyebrow">Trust boundaries</p>
-      <h2>Evidence has a scope.</h2>
+      <h2 id="scope">Evidence has a scope.</h2>
     </div>
     <div>
       <p>
