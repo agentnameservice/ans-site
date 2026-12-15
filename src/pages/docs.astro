@@ -1,17 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
-import { resourceCategories, specifications, url } from '../data/site';
+import {
+  ansSpecification,
+  resourceCategories,
+  specifications,
+  trustIndexSpecification,
+  url,
+} from '../data/site';
 ---
 
 <Base
   title="Specifications and documentation"
-  description="Find the seven ANS layers and the nine sections of the ANS Trust Index specification, with API contracts, schemas, worked examples, profiles, and security analysis for both."
+  description="Find the published releases and working drafts of ANS and the ANS Trust Index, along with API contracts, schemas, examples, and profiles."
 >
   <PageIntro
     eyebrow="Specs & docs"
-    title="The specifications are the source of truth."
-    description="ANS defines who an agent is. The ANS Trust Index defines how a trust index reports how far to trust it. Use the canonical documents for normative requirements."
+    title="Which release should I target?"
+    description="Build and test against the tagged releases below. When citing a requirement, include the specification name and release tag."
   >
     <div class="actions">
       {specifications.map(({ document }) => (
@@ -23,6 +29,15 @@ import { resourceCategories, specifications, url } from '../data/site';
         New here? Get started →
       </a>
     </div>
+    <p class="section-note">
+      For unreleased changes, see the{' '}
+      <a href={`${ansSpecification}/tree/main/spec`}>ANS working draft</a> and
+      the{' '}
+      <a href={`${trustIndexSpecification}/blob/main/TRUST_INDEX_SPEC.md`}>
+        ANS Trust Index working draft
+      </a>{' '}
+      on <code>main</code>.
+    </p>
   </PageIntro>
   <section class="container content-section">
     <h2>Two specifications, one project.</h2>
@@ -51,10 +66,9 @@ import { resourceCategories, specifications, url } from '../data/site';
       ))}
     </div>
     <p class="section-note">
-      The ANS layers are drafts, and both specifications are still evolving. The
-      ANS Trust Index is published upstream as the Trust Index Open
-      Specification. The links above point to the current documents in each
-      repository.
+      Each specification has its own release cycle. The ANS Trust Index is
+      published as the Trust Index Open Specification. Its document version can
+      differ from the Git release tag.
     </p>
   </section>
   <section class="container content-section">

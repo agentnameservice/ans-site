@@ -4,6 +4,13 @@ export const trustIndexSpecification = `${organization}/trust-index-spec`;
 export const trustDiscovery = `${organization}/agent-trust-discovery`;
 export const governance = `${organization}/governance`;
 
+const ansTag = 'spec-v0.1';
+const trustIndexTag = 'spec-v0.1';
+const ansTree = `${ansSpecification}/tree/${ansTag}`;
+export const ansFiles = `${ansSpecification}/blob/${ansTag}`;
+const ansApi = `https://raw.githubusercontent.com/agentnameservice/ans-spec/${ansTag}/api`;
+export const trustIndexDocument = `${trustIndexSpecification}/blob/${trustIndexTag}/TRUST_INDEX_SPEC.md`;
+
 export const keywords = [
   'Agent identity',
   'AI identity',
@@ -135,8 +142,6 @@ export interface Specification {
   implementation: ReferenceImplementation;
 }
 
-export const trustIndexDocument = `${trustIndexSpecification}/blob/main/TRUST_INDEX_SPEC.md`;
-
 export const specifications: Specification[] = [
   {
     name: 'ANS',
@@ -144,14 +149,14 @@ export const specifications: Specification[] = [
     summary:
       'Agent Name Service defines how an agent registers a domain-anchored identity, publishes it for discovery, and proves it to a peer.',
     document: {
-      label: 'Browse the ANS specification',
-      href: `${ansSpecification}/tree/main/spec`,
+      label: `Read ANS ${ansTag}`,
+      href: `${ansTree}/spec`,
     },
     parts: specs.map((spec: Layer) => ({
       id: spec.id,
       title: spec.title,
       description: spec.description,
-      href: `${ansSpecification}/blob/main/spec/${spec.file}`,
+      href: `${ansFiles}/spec/${spec.file}`,
     })),
     resources: {
       api: {
@@ -160,16 +165,16 @@ export const specifications: Specification[] = [
           'Machine-readable OpenAPI definitions for the Registration Authority and Transparency Log, plus the V2 event schemas.',
         links: [
           {
-            label: 'Registration API',
-            href: `${ansSpecification}/blob/main/api/api-spec-v2.yaml`,
+            label: 'Registration API (YAML)',
+            href: `${ansApi}/api-spec-v2.yaml`,
           },
           {
-            label: 'Transparency Log API',
-            href: `${ansSpecification}/blob/main/api/api-spec-tl-v2.yaml`,
+            label: 'Transparency Log API (YAML)',
+            href: `${ansApi}/api-spec-tl-v2.yaml`,
           },
           {
             label: 'Event and response schemas',
-            href: `${ansSpecification}/tree/main/api`,
+            href: `${ansTree}/api`,
           },
         ],
       },
@@ -180,7 +185,7 @@ export const specifications: Specification[] = [
         links: [
           {
             label: 'Protocol examples',
-            href: `${ansSpecification}/tree/main/spec/examples`,
+            href: `${ansTree}/spec/examples`,
           },
           {
             label: 'ans reference implementation',
@@ -195,11 +200,11 @@ export const specifications: Specification[] = [
         links: [
           {
             label: 'Discovery profiles',
-            href: `${ansSpecification}/tree/main/spec/discovery-profiles`,
+            href: `${ansTree}/spec/discovery-profiles`,
           },
           {
             label: 'Identity profiles',
-            href: `${ansSpecification}/tree/main/spec/identity-profiles`,
+            href: `${ansTree}/spec/identity-profiles`,
           },
         ],
       },
@@ -210,7 +215,7 @@ export const specifications: Specification[] = [
         links: [
           {
             label: 'Security analysis',
-            href: `${ansSpecification}/blob/main/MAESTRO.md`,
+            href: `${ansFiles}/MAESTRO.md`,
           },
           {
             label: 'Report a vulnerability',
@@ -237,7 +242,7 @@ export const specifications: Specification[] = [
     summary:
       'The ANS Trust Index defines the five dimensions a trust index scores a registered agent on and the signed evaluation it returns.',
     document: {
-      label: 'Read the ANS Trust Index specification',
+      label: `Read ANS Trust Index ${trustIndexTag}`,
       href: trustIndexDocument,
     },
     parts: [

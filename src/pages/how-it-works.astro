@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import {
-  ansSpecification,
+  ansFiles,
   specifications,
   trustIndexDocument,
   url,
@@ -161,9 +161,7 @@ const trustIndex = specifications[1];
     <p class="section-note">
       Callee verification also binds the actual TLS server certificate to the
       registration.{' '}
-      <a
-        href={`${ansSpecification}/blob/main/spec/ans-6-agent-authentication.md`}
-      >
+      <a href={`${ansFiles}/spec/ans-6-agent-authentication.md`}>
         Read the full ANS-6 verification procedures ↗
       </a>
     </p>
@@ -225,7 +223,7 @@ const trustIndex = specifications[1];
       </table>
     </div>
     <p class="section-note">
-      <a href={`${ansSpecification}/blob/main/spec/ans-3-dns-publication.md`}>
+      <a href={`${ansFiles}/spec/ans-3-dns-publication.md`}>
         DNS publication and profile details ↗
       </a>
     </p>

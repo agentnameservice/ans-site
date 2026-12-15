@@ -95,6 +95,14 @@ for (const file of files) {
     );
   }
   const markdown = join('dist', file.replace(/\.html$/, '.md'));
+  const alternate = html
+    .split('</head>')[0]
+    .match(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/);
+  assert.equal(
+    alternate?.[1],
+    existsSync(markdown) ? 'index.md' : undefined,
+    `${file}: advertise a Markdown alternate only where one exists`,
+  );
   if (redirect || /<meta name="robots" content="noindex"/.test(html)) {
     assert(!existsSync(markdown), `${file}: unexpected Markdown version`);
   } else {
@@ -217,6 +225,28 @@ assert.equal(
   2,
   'The home hero should show an identity card and a trust evaluation card.',
 );
+const docs = readFileSync('dist/docs/index.md', 'utf8');
+const guide = readFileSync('dist/for-developers/index.md', 'utf8');
+const ansTag = docs.match(/ans-spec\/tree\/(spec-v\d+\.\d+)\/spec\)/)?.[1];
+const trustIndexTag = docs.match(
+  /trust-index-spec\/blob\/(spec-v\d+\.\d+)\/TRUST_INDEX_SPEC\.md\)/,
+)?.[1];
+assert(ansTag && trustIndexTag, 'Link to both tagged specification releases.');
+assert(docs.includes('ans-spec/tree/main/spec)'));
+assert(docs.includes('trust-index-spec/blob/main/TRUST_INDEX_SPEC.md)'));
+assert(guide.includes(`ans-spec/tree/${ansTag}/api)`));
+assert(
+  guide.includes(
+    `trust-index-spec/blob/${trustIndexTag}/TRUST_INDEX_SPEC.md#7-trust-evaluation-api)`,
+  ),
+);
+for (const file of ['api-spec-v2.yaml', 'api-spec-tl-v2.yaml']) {
+  assert(
+    docs.includes(
+      `https://raw.githubusercontent.com/agentnameservice/ans-spec/${ansTag}/api/${file})`,
+    ),
+  );
+}
 assert.equal(
   classCount('docs/index.html', 'spec-column'),
   2,
