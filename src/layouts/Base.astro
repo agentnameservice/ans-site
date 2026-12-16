@@ -35,6 +35,7 @@ const llms = new URL(url('llms.txt'), Astro.site).href;
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="alternate" type="text/markdown" href="index.md" />}
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Agent Name Service" />

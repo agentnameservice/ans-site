@@ -167,8 +167,10 @@ and versions. The SDKs have different APIs and coverage.
 - [Gateway authentication](https://github.com/agentnameservice/ans-gateway-auth)
   includes recipes for agentgateway and Agent Router.
 
-Review each example's configuration and coverage before deployment. For wire-level
-contracts, use the [OpenAPI definitions and schemas](https://github.com/agentnameservice/ans-spec/tree/main/api).
+Review each example's configuration and coverage before deployment. Use the
+[OpenAPI definitions and schemas](https://github.com/agentnameservice/ans-spec/tree/spec-v0.1/api)
+from the [ANS release you target](../docs/). The working draft on `main` may
+include unreleased changes.
 
 ## Build with the ANS Trust Index
 
@@ -180,7 +182,7 @@ detail response embeds the trust evaluation. Its
 defines both endpoints.
 
 No SDK includes a trust evaluation client yet. The specification's
-[Trust Evaluation API](https://github.com/agentnameservice/trust-index-spec/blob/main/TRUST_INDEX_SPEC.md#7-trust-evaluation-api)
+[Trust Evaluation API](https://github.com/agentnameservice/trust-index-spec/blob/spec-v0.1/TRUST_INDEX_SPEC.md#7-trust-evaluation-api)
 is the contract a conforming trust index exposes.
 
 Agent Trust Discovery returns unsigned evaluations, so it cannot pass the

@@ -12,7 +12,7 @@ ANS combines domain control, certificates, and transparency records to help an
 application verify an agent's registered identity. Authentication checks identity,
 current registration status, and possession of the associated private key.
 
-The ANS layers are drafts, and both [specifications](../docs/) are still evolving.
+ANS and the ANS Trust Index publish [specification releases](../docs/) independently.
 The project includes reference implementations, SDKs, and integrations with
 different levels of maturity. See [implementations](../ecosystem/) for their scope
 and public source, and [how it works](../how-it-works/) for the overview.
