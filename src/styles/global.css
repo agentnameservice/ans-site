@@ -757,6 +757,16 @@
   :is(h2, h3)[id] {
     scroll-margin-top: 24px;
   }
+  .section-heading h2[id],
+  .video-overview h2[id] {
+    scroll-margin-top: 60px;
+  }
+  @media (width > 800px) {
+    .video-overview h2[id] {
+      /* The heading sits alongside the video, below the top of the frame. */
+      scroll-margin-top: min(14vw, 180px);
+    }
+  }
   .heading-link {
     text-decoration: none;
   }
