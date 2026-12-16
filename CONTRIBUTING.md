@@ -18,6 +18,12 @@ governance summaries aligned with the project records. Integration listings
 should link to public source and documentation and identify research previews
 and examples accurately.
 
+Readers can link to a section heading. A heading with an `id` becomes a link
+to itself when the site is built, so give each new `h2` on an `.astro` page a
+short `id`. A Markdown heading takes its `id` from its text, so rewording it
+changes its address. To keep the old address, write the heading as HTML with
+the old `id`, for example `<h2 id="use-cases">Where ANS fits</h2>`.
+
 ## Submitting news
 
 The News page lists news about the ANS and Trust Index open source projects.
