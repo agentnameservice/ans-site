@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   escapeXml,
+  gradeForScore,
   parseCatalogBadges,
   renderBadgeSvg,
 } from '../src/data/badges.ts';
@@ -56,9 +57,34 @@ test('parseCatalogBadges keeps project entries, ignores child entries, and appli
         category: 'examples-and-recipes',
         evidence: [
           {
-            type: 'connector-recipe',
+            type: 'readiness-report',
+            url: 'https://github.com/agentnameservice/ans-connectors/tree/main/recipes/remote-mcp/example',
+            date: '2026-12-10',
+            score: 78,
+            labels: ['recipe_tested'],
+          },
+          {
+            type: 'readiness-report',
             url: 'https://github.com/agentnameservice/ans-connectors/tree/main/recipes/remote-mcp/example',
             date: '2026-12-18',
+            score: 96,
+            grade: 'A',
+            labels: ['recipe_tested'],
+          },
+        ],
+      },
+      {
+        id: 'github:example/partial-mcp',
+        parent: null,
+        name: 'partial-mcp',
+        url: 'https://github.com/example/partial-mcp',
+        description: 'Partial score MCP.',
+        category: 'examples-and-recipes',
+        evidence: [
+          {
+            type: 'readiness-report',
+            date: '2026-12-18',
+            score: 82,
             labels: ['recipe_tested'],
           },
         ],
@@ -75,7 +101,7 @@ test('parseCatalogBadges keeps project entries, ignores child entries, and appli
     ],
   });
 
-  assert.equal(badges.length, 2);
+  assert.equal(badges.length, 3);
   assert.deepEqual(badges[0], {
     owner: 'agentnameservice',
     repo: 'ans-sdk-go',
@@ -87,7 +113,17 @@ test('parseCatalogBadges keeps project entries, ignores child entries, and appli
     owner: 'example',
     repo: 'remote-mcp',
     label: 'ANS Readiness',
-    value: 'recipe tested',
+    value: '96/100 (A)',
     accent: '#0f766e',
   });
+  assert.deepEqual(badges[2], {
+    owner: 'example',
+    repo: 'partial-mcp',
+    label: 'ANS Readiness',
+    value: '82/100 (B)',
+    accent: '#1d4ed8',
+  });
+  assert.equal(gradeForScore(90), 'A');
+  assert.equal(gradeForScore(75), 'C');
+  assert.equal(gradeForScore(55), 'F');
 });
