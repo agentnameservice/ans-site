@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  escapeXml,
+  parseCatalogBadges,
+  renderBadgeSvg,
+} from '../src/data/badges.ts';
+
+test('escapeXml escapes special XML characters', () => {
+  assert.equal(
+    escapeXml(`<a & "b" 'c'>`),
+    '&lt;a &amp; &quot;b&quot; &#39;c&#39;&gt;',
+  );
+});
+
+test('renderBadgeSvg produces a clean accessible SVG', () => {
+  const svg = renderBadgeSvg({
+    label: 'ANS Readiness',
+    value: 'recipe tested',
+    accent: '#0f766e',
+  });
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svg, /<title>ANS Readiness: recipe tested<\/title>/);
+  assert.match(svg, /aria-label="ANS Readiness: recipe tested"/);
+  assert(!svg.includes('<script'), 'SVG must not include scripts');
+});
+
+test('parseCatalogBadges keeps project entries, ignores child entries, and applies evidence labels', () => {
+  const badges = parseCatalogBadges({
+    version: 'ans-catalog.v1',
+    entries: [
+      {
+        id: 'github:agentnameservice/ans-sdk-go',
+        parent: null,
+        name: 'ans-sdk-go',
+        url: 'https://github.com/agentnameservice/ans-sdk-go',
+        description: 'Go SDK.',
+        category: 'sdks-and-cli',
+        evidence: [],
+      },
+      {
+        id: 'github:agentnameservice/ans-sdk-java:path:examples',
+        parent: 'github:agentnameservice/ans-sdk-java',
+        name: 'Examples',
+        url: 'https://github.com/agentnameservice/ans-sdk-java/tree/main/examples',
+        description: 'Examples.',
+        category: 'examples-and-recipes',
+        evidence: [],
+      },
+      {
+        id: 'github:example/remote-mcp',
+        parent: null,
+        name: 'remote-mcp',
+        url: 'https://github.com/example/remote-mcp',
+        description: 'Remote MCP.',
+        category: 'examples-and-recipes',
+        evidence: [
+          {
+            type: 'connector-recipe',
+            url: 'https://github.com/agentnameservice/ans-connectors/tree/main/recipes/remote-mcp/example',
+            date: '2026-12-18',
+            labels: ['recipe_tested'],
+          },
+        ],
+      },
+      {
+        id: 'github:../escape/repo',
+        parent: null,
+        name: 'invalid',
+        url: 'https://github.com/../escape/repo',
+        description: 'Invalid.',
+        category: 'examples-and-recipes',
+        evidence: [],
+      },
+    ],
+  });
+
+  assert.equal(badges.length, 2);
+  assert.deepEqual(badges[0], {
+    owner: 'agentnameservice',
+    repo: 'ans-sdk-go',
+    label: 'Awesome ANS',
+    value: 'listed',
+    accent: '#334155',
+  });
+  assert.deepEqual(badges[1], {
+    owner: 'example',
+    repo: 'remote-mcp',
+    label: 'ANS Readiness',
+    value: 'recipe tested',
+    accent: '#0f766e',
+  });
+});

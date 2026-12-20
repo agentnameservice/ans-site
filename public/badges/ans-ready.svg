@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="20" role="img" aria-label="ANS Readiness: recipe tested">
+  <title>ANS Readiness: recipe tested</title>
+  <clipPath id="r"><rect width="200" height="20" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="100" height="20" fill="#18181b"/>
+    <rect x="100" width="100" height="20" fill="#0f766e"/>
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="50.0" y="14">ANS Readiness</text>
+    <text x="150.0" y="14">recipe tested</text>
+  </g>
+</svg>
