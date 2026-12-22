@@ -1,5 +1,5 @@
 ---
-layout: ../layouts/ContentPage.astro
+layout: ../layouts/CommunityPage.astro
 title: Community
 eyebrow: Community
 heading: Help build ANS.
