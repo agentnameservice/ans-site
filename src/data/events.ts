@@ -238,7 +238,6 @@ export const communityEvents: readonly CommunityEvent[] = [
   {
     id: 'ans-community-kickoff-2027',
     title: 'ANS Community Kickoff',
-    subtitle: 'Verifiable identity and trust for AI agents',
     summary:
       'Join the first ANS community gathering. Meet the people behind Agent Name Service and find out how to use ANS in your project or make your first contribution.',
     start: '2027-01-13T17:00:00.000Z',
