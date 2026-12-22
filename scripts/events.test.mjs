@@ -4,8 +4,10 @@ import {
   classifyEvents,
   communityEvents,
   formatEventSchedule,
+  getCountdownParts,
   getEventState,
   validateEvents,
+  withEventUtm,
 } from '../src/data/events.ts';
 
 const kickoff = communityEvents[0];
@@ -161,5 +163,38 @@ test('validateEvents rejects duplicate IDs, non-HTTPS URLs, and invalid ranges',
   assert.throws(
     () => validateEvents([{ ...kickoff, id: 'bad-time', start: 'not-a-date' }]),
     /Invalid timestamps/,
+  );
+});
+
+test('getCountdownParts computes days, hours, minutes, seconds and clamps at zero', () => {
+  const before = getCountdownParts(
+    '2027-01-13T17:00:00.000Z',
+    new Date('2027-01-11T14:29:15.000Z'),
+  );
+  assert.equal(before.days, 2);
+  assert.equal(before.hours, 2);
+  assert.equal(before.minutes, 30);
+  assert.equal(before.seconds, 45);
+
+  const past = getCountdownParts(
+    '2027-01-13T17:00:00.000Z',
+    new Date('2027-01-13T19:00:00.000Z'),
+  );
+  assert.equal(past.days, 0);
+  assert.equal(past.hours, 0);
+  assert.equal(past.minutes, 0);
+  assert.equal(past.seconds, 0);
+  assert.equal(past.totalMs, 0);
+});
+
+test('withEventUtm appends ANS-owned UTM parameters to external event URLs', () => {
+  const tagged = withEventUtm(
+    'https://luma.com/6jvq9h3z',
+    'ans-community-kickoff-2027',
+    'community-featured',
+  );
+  assert.equal(
+    tagged,
+    'https://luma.com/6jvq9h3z?utm_source=ansinfo&utm_medium=website&utm_campaign=ans-community-kickoff-2027&utm_content=community-featured',
   );
 });
