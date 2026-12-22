@@ -204,21 +204,20 @@ function fallbackBadges(): RepoBadge[] {
 export async function loadCatalogBadges(
   syncCatalog = false,
 ): Promise<RepoBadge[]> {
-  if (syncCatalog) {
-    try {
-      const response = await fetch(CATALOG_URL, {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(10000),
-      });
-      if (response.ok) {
-        const parsed = (await response.json()) as CatalogFeed;
-        const badges = parseCatalogBadges(parsed);
-        if (badges.length > 0) return badges;
-      }
-    } catch {
-      // Fall back cleanly if the upstream catalog is unreachable during build.
-    }
+  if (!syncCatalog) return fallbackBadges();
+
+  const response = await fetch(CATALOG_URL, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`Catalog fetch failed with HTTP ${response.status}`);
   }
 
-  return fallbackBadges();
+  const parsed = (await response.json()) as CatalogFeed;
+  const badges = parseCatalogBadges(parsed);
+  if (badges.length === 0) {
+    throw new Error('Catalog contained no usable repository badges');
+  }
+  return badges;
 }

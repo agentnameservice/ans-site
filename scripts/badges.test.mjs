@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   escapeXml,
   gradeForScore,
+  loadCatalogBadges,
   parseCatalogBadges,
   renderBadgeSvg,
 } from '../src/data/badges.ts';
@@ -126,4 +127,51 @@ test('parseCatalogBadges keeps project entries, ignores child entries, and appli
   assert.equal(gradeForScore(90), 'A');
   assert.equal(gradeForScore(75), 'C');
   assert.equal(gradeForScore(55), 'F');
+});
+
+test('loadCatalogBadges rejects on HTTP 503 when syncCatalog is enabled', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response('Service Unavailable', { status: 503 });
+  try {
+    await assert.rejects(
+      () => loadCatalogBadges(true),
+      /Catalog fetch failed with HTTP 503/,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('loadCatalogBadges rejects when synced catalog has no usable badges', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ version: 'ans-catalog.v1', entries: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  try {
+    await assert.rejects(
+      () => loadCatalogBadges(true),
+      /Catalog contained no usable repository badges/,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('loadCatalogBadges uses fallback offline without calling fetch', async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => {
+    called = true;
+    throw new Error('fetch should not be called offline');
+  };
+  try {
+    const badges = await loadCatalogBadges(false);
+    assert.equal(called, false);
+    assert.ok(badges.length > 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
