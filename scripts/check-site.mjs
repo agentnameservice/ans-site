@@ -346,6 +346,17 @@ for (const file of newsPages) {
     );
   });
 }
+for (const badge of [
+  'badges/awesome-ans.svg',
+  'badges/ans-ready.svg',
+  'badges/agentnameservice/ans-sdk-go.svg',
+]) {
+  const fullPath = join('dist', badge);
+  assert(existsSync(fullPath), `Missing badge SVG: ${badge}`);
+  const svg = readFileSync(fullPath, 'utf8');
+  assert(svg.startsWith('<svg '), `${badge}: expected SVG document`);
+  assert(!svg.includes('<script'), `${badge}: unexpected script in SVG`);
+}
 console.log(
-  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, sitemap, and llms.txt.`,
+  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, sitemap, badges, and llms.txt.`,
 );
