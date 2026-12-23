@@ -1,0 +1,162 @@
+---
+import {
+  classifyEvents,
+  communityEvents,
+  formatEventSchedule,
+  getCountdownParts,
+  type CommunityEvent,
+} from '../data/events';
+import { url } from '../data/site';
+
+interface Props {
+  events?: readonly CommunityEvent[];
+  now?: Date;
+}
+
+const rawNow = import.meta.env.ANS_EVENTS_NOW;
+const defaultNow = rawNow ? new Date(rawNow) : new Date();
+const { events = communityEvents, now = defaultNow } = Astro.props;
+const { featured, featuredState } = classifyEvents(events, now);
+const cd = featured ? getCountdownParts(featured.start, now) : null;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+---
+
+{featured && cd && (
+  <aside
+    class="container kickoff-notice"
+    aria-label="Upcoming community event"
+    data-kickoff-notice
+    data-start={featured.start}
+    data-end={featured.end}
+  >
+    <div class="kickoff-notice-inner">
+      <div class="kickoff-notice-main">
+        <span class="kickoff-notice-tag">
+          <span class="kickoff-dot" aria-hidden="true" />
+          <span data-notice-tag>
+            {featuredState === 'in-progress' ? 'Live now' : 'Upcoming event'}
+          </span>
+        </span>
+        <p class="kickoff-notice-copy">
+          <strong>{featured.title}</strong>
+          {' · '}
+          <time datetime={featured.start}>{formatEventSchedule(featured)}</time>
+        </p>
+      </div>
+      <div class="kickoff-notice-right">
+        <span class="kickoff-countdown" data-notice-countdown>
+          {featuredState === 'in-progress'
+            ? 'Live now'
+            : `${cd.days}d ${pad2(cd.hours)}h ${pad2(cd.minutes)}m`}
+        </span>
+        <a class="text-link" href={url('community/#upcoming-events')}>
+          Event details <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+)}
+
+<script is:inline data-ans-events>
+  (() => {
+    const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    const tick = () => {
+      const now = Date.now();
+      document.querySelectorAll('[data-kickoff-notice]').forEach((aside) => {
+        const start = Date.parse(aside.getAttribute('data-start') || '');
+        const end = Date.parse(aside.getAttribute('data-end') || '');
+        if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+        if (now >= end) {
+          aside.setAttribute('hidden', '');
+          return;
+        }
+        const tag = aside.querySelector('[data-notice-tag]');
+        const cd = aside.querySelector('[data-notice-countdown]');
+        if (now >= start) {
+          if (tag) tag.textContent = 'Live now';
+          if (cd) cd.textContent = 'Live now';
+          return;
+        }
+        const s = Math.max(0, Math.floor((start - now) / 1000));
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (cd) cd.textContent = `${d}d ${pad(h)}h ${pad(m)}m`;
+      });
+    };
+    tick();
+    window.setInterval(tick, 30000);
+  })();
+</script>
+
+<style>
+  .kickoff-notice {
+    margin-top: 1.5rem;
+  }
+
+  .kickoff-notice-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.9rem 1.25rem;
+    background: var(--white);
+    border: 1px solid #b8c6d6;
+    border-left: 4px solid var(--primary);
+    border-radius: 5px;
+    box-shadow: 0 6px 18px #25364b0a;
+    font-size: 0.94rem;
+  }
+
+  .kickoff-notice-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.85rem;
+  }
+
+  .kickoff-notice-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .kickoff-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #1f7a5c;
+  }
+
+  .kickoff-notice-copy {
+    margin: 0;
+  }
+
+  .kickoff-notice-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.15rem;
+  }
+
+  .kickoff-countdown {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    background: #e9eef4;
+    border: 1px solid #cdd7e2;
+    color: var(--ink);
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import IdentityCard from '../components/IdentityCard.astro';
+import KickoffNotice from '../components/KickoffNotice.astro';
 import TrustCard from '../components/TrustCard.astro';
 import {
   url,
@@ -16,6 +17,7 @@ import {
   description="Agent Name Service (ANS) is an open specification for naming, discovering, and authenticating AI agents. The ANS Trust Index is an open specification for scoring how far to trust them."
   keywords={keywords}
 >
+  <KickoffNotice />
   <section class="container hero">
     <div class="hero-intro">
       <div>

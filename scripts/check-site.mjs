@@ -177,9 +177,15 @@ for (const file of files) {
     );
     markdownPages++;
   }
+  const expectedScripts = [
+    ...(analyticsTag && !redirect ? [analyticsTag] : []),
+    ...(html.includes('<script data-ans-events>')
+      ? ['<script data-ans-events>']
+      : []),
+  ];
   assert.deepEqual(
     html.match(/<script\b[^>]*>/gi) ?? [],
-    analyticsTag && !redirect ? [analyticsTag] : [],
+    expectedScripts,
     `${file}: unexpected script`,
   );
   assert.deepEqual(
