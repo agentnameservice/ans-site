@@ -100,6 +100,17 @@ const items: NewsItem[] = [
     summary:
       'Engineers describe how the Trust Index specification and Agent Trust Discovery, its open source implementation, build on ANS verification to answer how much to trust an agent and for which actions. Agent Trust Discovery imports the ANS Transparency Log, combines it with signals such as certificate type and drift from a sealed DNS baseline, and returns five dimension scores, a recommended trust profile, and risk codes that must be read together.',
   },
+  {
+    title:
+      "Evaluating ANS and the Trust Index against NIST's ten agent identity tenets",
+    url: 'https://aaif.io/blog/evaluating-ans-and-the-trust-index-against-nist-s-ten-agent-identity-tenets',
+    date: '2026-12-22',
+    source: 'Agentic AI Foundation',
+    kind: 'Blog post',
+    projects: ['ANS', 'Trust Index'],
+    summary:
+      'The authors find that ANS and the Trust Index meet three of NIST’s ten agent identity tenets in the configuration they evaluate. Five more require integrations with other systems, and the authors rate coverage of least privilege and human review as partial.',
+  },
 ];
 
 export const news = items.toSorted((a, b) => b.date.localeCompare(a.date));
