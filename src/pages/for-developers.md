@@ -19,6 +19,8 @@ description: Run both reference implementations locally, then build ANS verifica
 - **Build with the ANS Trust Index:**
   [query a trust index and apply its evaluations](#build-with-the-ans-trust-index)
   when you decide how far to trust an agent.
+- **Already built something?**
+  [Share an integration, suggest a catalog listing, or improve a setup example](#contribute-an-integration).
 
 ## ANS quickstart
 
@@ -223,6 +225,33 @@ Agent Trust Discovery documents two extension contracts:
   signal that Agent Trust Discovery can import.
 
 Review each example's configuration and coverage before deployment.
+
+## Contribute an integration
+
+Have a working integration? Share the public source, the versions you tested,
+and the steps someone else can follow. Include a test that shows what happens
+when identity verification fails, and keep credentials and private keys out of
+public submissions. The
+[community integration guidance](../community/#share-an-integration) explains
+what to include and where maintainers review it.
+
+- **Suggest a catalog listing:** propose a one-line edit to `README.md` in
+  [Awesome ANS](https://github.com/agentnameservice/awesome-ans) and follow its
+  [contribution guide](https://github.com/agentnameservice/awesome-ans/blob/main/CONTRIBUTING.md)
+  to regenerate `catalog.json` rather than editing the generated feed by hand.
+- **Follow reusable connector recipes:** check ongoing work in
+  [ANS Connectors](https://github.com/agentnameservice/ans-connectors)
+  (work in progress; use the
+  [community integration route](../community/#share-an-integration) to share a
+  working integration today).
+- **Improve the specifications:** report an ambiguity or propose an extension
+  through the [community contribution guide](../community/#start-with-a-contribution)
+  for ANS or the ANS Trust Index.
+
+Keep the evidence scope distinct: a catalog listing records a documented
+integration, which is separate from a tested setup recipe, live identity
+verification, or a verified client connection. No readiness score, badge, or
+vendor-specific registration is required to contribute.
 
 ## Get help
 
