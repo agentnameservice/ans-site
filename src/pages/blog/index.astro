@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { CATEGORY_LABELS, formatBlogDate } from '../../data/blog';
+import { blogArticles } from '../../data/blog-posts';
+import { url } from '../../data/site';
+
+const description =
+  'Original technical articles, integration spotlights, and tutorials from developers building with ANS and the ANS Trust Index.';
+---
+
+<Base title="Community Blog" description={description}>
+  <PageIntro
+    eyebrow="Community blog"
+    title="Articles from the ANS community."
+    description={description}
+  />
+  <section class="container content-section">
+    <div class="blog-cta">
+      <h2 id="write-for-the-ans-community">Write for the ANS community</h2>
+      <p>
+        Have you connected an agent to ANS, tested a verifier, or worked through
+        an integration problem? Show other developers what you tried, what
+        happened, and how to reproduce it.
+      </p>
+      <p class="blog-cta-links">
+        <a class="button" href={url('blog/submit/')}>
+          Read the submission guide <span aria-hidden="true">→</span>
+        </a>
+        <a class="text-link" href={url('news/')}>
+          Browse ANS news <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+
+    {blogArticles.length === 0 ? (
+      <div class="blog-empty">
+        <h2 id="first-article">Be the first to publish</h2>
+        <p>
+          No community articles have been published yet. Submit a single
+          Markdown file through GitHub to share a runnable tutorial, integration
+          spotlight, or engineering deep dive. Every article goes through
+          standard ANS maintainer review before publication.
+        </p>
+        <p>
+          <a class="text-link" href={url('blog/submit/')}>
+            Start an article <span aria-hidden="true">→</span>
+          </a>{' '}
+          ·{' '}
+          <a class="text-link" href={url('news/')}>
+            Read recent ANS news <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </div>
+    ) : (
+      <ol class="news-list">
+        {blogArticles.map((article) => (
+          <li>
+            <div class="news-meta">
+              <time datetime={article.date}>
+                {formatBlogDate(article.date)}
+              </time>
+              <span>
+                {article.author}
+                {article.affiliation ? ` · ${article.affiliation}` : ''}
+              </span>
+            </div>
+            <div>
+              <div class="news-tags">
+                <span class="tag kind">
+                  {CATEGORY_LABELS[article.category]}
+                </span>
+                {article.projects.map((project) => (
+                  <span class="tag project">
+                    {project === 'Trust Index' ? 'ANS Trust Index' : project}
+                  </span>
+                ))}
+              </div>
+              <h2>
+                <a href={url(`blog/${article.slug}/`)}>{article.title}</a>
+              </h2>
+              <p>{article.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
+</Base>
+
+<style>
+  .blog-cta {
+    padding: 1.5rem;
+    margin-bottom: 2.25rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--primary);
+    border-radius: 5px;
+  }
+
+  .blog-cta h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .blog-cta p {
+    margin: 0 0 1rem;
+    max-width: 65ch;
+  }
+
+  .blog-cta-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+  }
+
+  .blog-empty {
+    padding: 1.75rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .blog-empty h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .blog-empty p {
+    max-width: 65ch;
+  }
+</style>

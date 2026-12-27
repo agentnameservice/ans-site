@@ -1,3 +1,5 @@
+import { blogArticles } from './blog-posts';
+
 export type Kind = 'Press release' | 'Blog post';
 export type Project = 'ANS' | 'Trust Index';
 export type Topic = 'Interoperability';
@@ -6,6 +8,8 @@ export type Tag = Kind | Project | Topic;
 export interface NewsItem {
   title: string;
   url: string;
+  localPath?: string;
+  author?: string;
   date: string;
   source: string;
   kind: Kind;
@@ -113,7 +117,22 @@ const items: NewsItem[] = [
   },
 ];
 
-export const news = items.toSorted((a, b) => b.date.localeCompare(a.date));
+const communityItems: NewsItem[] = blogArticles.map((article) => ({
+  title: article.title,
+  url: `blog/${article.slug}/`,
+  localPath: `blog/${article.slug}/`,
+  author: article.author,
+  date: article.date,
+  source: 'ANS Community',
+  kind: 'Blog post',
+  projects: article.projects,
+  topics: article.topics,
+  summary: article.summary,
+}));
+
+export const news = [...items, ...communityItems].toSorted(
+  (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
+);
 
 const tagNames = (item: NewsItem): Tag[] => [
   item.kind,

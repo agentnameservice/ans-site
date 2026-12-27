@@ -177,9 +177,16 @@ for (const file of files) {
     );
     markdownPages++;
   }
+  const expectedScripts = [
+    ...(analyticsTag && !redirect ? [analyticsTag] : []),
+    ...(file === 'blog/submit/index.html' &&
+    html.includes('<script data-ans-blog-submit>')
+      ? ['<script data-ans-blog-submit>']
+      : []),
+  ];
   assert.deepEqual(
     html.match(/<script\b[^>]*>/gi) ?? [],
-    analyticsTag && !redirect ? [analyticsTag] : [],
+    expectedScripts,
     `${file}: unexpected script`,
   );
   assert.deepEqual(
@@ -226,10 +233,16 @@ for (const file of files) {
   }
 }
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const blogArticlePages = files.filter(
+  (file) =>
+    file.startsWith('blog/') &&
+    file !== 'blog/index.html' &&
+    file !== 'blog/submit/index.html',
+);
 assert.equal(
   (sitemap.match(/<loc>/g) || []).length,
-  10,
-  'Sitemap should contain the ten canonical content pages.',
+  12 + blogArticlePages.length,
+  'Sitemap should contain the twelve canonical content pages plus all published blog articles.',
 );
 assert(
   !sitemap.includes('/404') &&

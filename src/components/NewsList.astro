@@ -49,7 +49,9 @@ const guidelines = `${organization}/ans-site/blob/main/CONTRIBUTING.md#submittin
       <li>
         <div class="news-meta">
           <time datetime={item.date}>{formatDate(item.date)}</time>{' '}
-          <span>{item.source}</span>
+          <span>
+            {item.author ? `${item.source} · ${item.author}` : item.source}
+          </span>
         </div>
         <div>
           <div class="news-tags">
@@ -62,15 +64,24 @@ const guidelines = `${organization}/ans-site/blob/main/CONTRIBUTING.md#submittin
             ))}
           </div>
           <h2>
-            <a href={item.url}>
-              {item.title} <span aria-hidden="true">↗</span>
-            </a>
+            {item.localPath ? (
+              <a href={url(item.localPath)}>{item.title}</a>
+            ) : (
+              <a href={item.url}>
+                {item.title} <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </h2>
           <p>{item.summary}</p>
         </div>
       </li>
     ))}
   </ol>
+  <p class="section-note">
+    Looking for original developer articles? Browse the{' '}
+    <a href={url('blog/')}>ANS community blog</a> or{' '}
+    <a href={url('blog/submit/')}>write for the ANS community</a>.
+  </p>
   <p class="section-note">
     This page lists news about ANS and the ANS Trust Index and their
     integrations with other open source projects, not general agent or industry
