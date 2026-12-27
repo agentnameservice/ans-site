@@ -179,7 +179,8 @@ for (const file of files) {
   }
   const expectedScripts = [
     ...(analyticsTag && !redirect ? [analyticsTag] : []),
-    ...(html.includes('<script data-ans-events>')
+    ...((file === 'index.html' || file === 'community/index.html') &&
+    html.includes('<script data-ans-events>')
       ? ['<script data-ans-events>']
       : []),
   ];
