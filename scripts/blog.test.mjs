@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import {
   loadBlogArticlesFromRecord,
@@ -334,4 +335,13 @@ test('evidence gate: unrelated PR is explicit no-op; mixed articles block on fai
   assert.equal(mixed.ok, false);
   assert.equal(mixed.results[0].state, 'REVIEW REQUIRED');
   assert.equal(mixed.results[1].state, 'INVALID');
+});
+
+test('verify-article-evidence CLI runs cleanly when invoked via relative path', () => {
+  const out = execFileSync(
+    process.execPath,
+    ['../scripts/verify-article-evidence.mjs', 'README.md'],
+    { cwd: 'src', encoding: 'utf8' },
+  );
+  assert.match(out, /explicit no-op pass/);
 });

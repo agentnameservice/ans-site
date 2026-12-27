@@ -44,16 +44,9 @@ Clarify what was tested locally versus in a live environment.`;
   <div class="container content-section">
     <article class="prose">
       <div class="prefill-banner" data-prefill-banner hidden>
-        <h2 id="linked-contribution">Linked contribution detected</h2>
+        <p class="prefill-heading" data-prefill-heading></p>
         <p data-prefill-summary></p>
-        <p class="prefill-note">
-          Deep links prefill the template below as a convenience only. Automated
-          PR checks and ANS maintainers independently verify every submission.
-          Writing a standalone tutorial instead? Switch <code>category</code> to{' '}
-          <code>technical-tutorial</code> and cite an inline example section.
-          Submitting on behalf of a team? Add <code>affiliation</code> and
-          explain your relationship to the work.
-        </p>
+        <p class="prefill-note" data-prefill-note></p>
       </div>
 
       <h2 id="what-belongs-here">What belongs in a community article</h2>
@@ -297,11 +290,16 @@ git push -u origin docs/blog-my-article`}</code></pre>
 
     const canonicalPrUrl = `https://github.com/agentnameservice/${repo}/pull/${prNum}`;
     const banner = document.querySelector('[data-prefill-banner]');
+    const heading = document.querySelector('[data-prefill-heading]');
     const summary = document.querySelector('[data-prefill-summary]');
+    const note = document.querySelector('[data-prefill-note]');
     const codeEl = document.querySelector('[data-template-code]');
 
-    if (banner && summary) {
+    if (banner && heading && summary && note) {
+      heading.textContent = 'Linked contribution detected';
       summary.textContent = `Prefilled integration-spotlight template for ${repo}#${prNum} (${canonicalPrUrl}). Add your public implementation repository, 40-character commit SHA, byline, and article body before submitting.`;
+      note.textContent =
+        'Deep links prefill the template below as a convenience only. Automated PR checks and ANS maintainers independently verify every submission. Writing a standalone tutorial instead? Switch category to technical-tutorial and cite an inline example section. Submitting on behalf of a team? Add affiliation and explain your relationship to the work.';
       banner.removeAttribute('hidden');
     }
 
@@ -348,9 +346,11 @@ Explain what you would do differently if starting today and note any local-fixtu
     border-radius: 5px;
   }
 
-  .prefill-banner h2 {
-    margin-top: 0;
-    font-size: 1.15rem;
+  .prefill-heading {
+    margin: 0 0 0.45rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
   }
 
   .prefill-note {

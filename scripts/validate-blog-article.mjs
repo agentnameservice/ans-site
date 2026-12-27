@@ -2,10 +2,11 @@
 // Offline per-file validator for ANS community blog articles.
 // Usage: node scripts/validate-blog-article.mjs <path-to-article.md> [--allow-future-dates]
 
-import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { parseAndValidateArticle } from '../src/data/blog.ts';
 
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const args = process.argv.slice(2);
 const allowFutureDates = args.includes('--allow-future-dates');
 const files = args.filter((a) => !a.startsWith('--'));
@@ -31,8 +32,36 @@ for (const filePath of files) {
   const { article, issues } = parseAndValidateArticle(raw, basename(filePath), {
     sourcePath: filePath,
     allowFutureDates,
-    publicDir: 'public',
   });
+
+  if (article) {
+    const assetPaths = [
+      ...(article.cover
+        ? [{ field: 'cover.src', src: article.cover.src }]
+        : []),
+      ...[...article.html.matchAll(/<img src="(\/images\/blog\/[^"]+)"/g)].map(
+        (m) => ({ field: 'body', src: m[1] }),
+      ),
+    ];
+    for (const asset of assetPaths) {
+      const diskPath = join('public', asset.src.slice(1));
+      if (!existsSync(diskPath)) {
+        issues.push({
+          file: filePath,
+          field: asset.field,
+          reason: `Local image asset "${asset.src}" does not exist under public/.`,
+          remedy: 'Commit the local image file under public/images/blog/.',
+        });
+      } else if (statSync(diskPath).size > MAX_IMAGE_BYTES) {
+        issues.push({
+          file: filePath,
+          field: asset.field,
+          reason: `Local image asset "${asset.src}" exceeds the 2 MiB size limit.`,
+          remedy: 'Optimize or resize the image below 2 MiB.',
+        });
+      }
+    }
+  }
 
   if (issues.length > 0 || !article) {
     failed = true;

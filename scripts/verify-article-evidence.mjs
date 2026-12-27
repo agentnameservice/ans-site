@@ -4,7 +4,8 @@
 // Blocking states: PENDING, INVALID, UNAVAILABLE.
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   parseAndValidateArticle,
   parseGitHubPrUrl,
@@ -468,7 +469,10 @@ export async function verifyChangedArticles({
 }
 
 // CLI entrypoint
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   const args = process.argv.slice(2);
   const allowFutureDates = args.includes('--allow-future-dates');
   const files = args.filter((a) => !a.startsWith('--'));
