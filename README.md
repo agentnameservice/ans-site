@@ -51,11 +51,11 @@ Page views are counted with [GoatCounter](https://www.goatcounter.com/) when
 `SITE_ANALYTICS_ID` holds the site's GoatCounter code, the `CODE` in
 `https://CODE.goatcounter.com`. The deployment workflow reads it from the
 `SITE_ANALYTICS_ID` repository variable under **Settings → Secrets and
-variables → Actions → Variables**. When the variable is unset, the default, the
-build emits no analytics script and `npm test` fails if any script is present.
-When it is set, `npm test` requires exactly that GoatCounter script, plus a
-`noscript` image fallback that reports only the page path, on every page and
-still rejects any other script.
+variables → Actions → Variables**. When the variable is unset, the default, the build emits no analytics script
+and `npm test` allows only the inline `<script data-ans-blog-submit>` prefill
+script on `/blog/submit/`. When it is set, `npm test` requires exactly that
+GoatCounter script, plus a `noscript` image fallback that reports only the page
+path, on every page, and rejects any other script outside that allowlist.
 
 ```sh
 SITE_ANALYTICS_ID=ansinfo npm run build
