@@ -52,6 +52,15 @@ project-wide governance and escalated decisions. Read the
 [governance overview](../governance/) to meet the TSC and find the team responsible
 for a repository.
 
+## Write for the ANS community
+
+Have you connected an agent to ANS, tested a verifier, or worked through an
+integration problem? Show other developers what you tried, what happened, and
+how to reproduce it.
+
+- [Read the community blog](../blog/)
+- [Read the submission guide and start an article](../blog/submit/)
+
 ## Share an integration
 
 Open an issue with public source, installation instructions, the ANS features it

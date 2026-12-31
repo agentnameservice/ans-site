@@ -24,6 +24,39 @@ short `id`. A Markdown heading takes its `id` from its text, so rewording it
 changes its address. To keep the old address, write the heading as HTML with
 the old `id`, for example `<h2 id="use-cases">Where ANS fits</h2>`.
 
+## Submitting a community blog article
+
+Original developer articles live as plain Markdown files under
+`src/content/blog/<lowercase-slug>.md`. Use `templates/community-article.md` as
+a starting point and read the full guide at `/blog/submit/`.
+
+1. Pick a descriptive lowercase slug (`[a-z0-9]+(-[a-z0-9]+)*`). Titles can be
+   edited later without changing the published URL.
+2. Include required frontmatter (`title`, `summary`, `date`, `author`,
+   `category`, `contributions`, `projects`) and cite verifiable evidence for the
+   chosen category. Proposed category rules are documented on `/blog/submit/`.
+3. Validate locally before opening a pull request:
+   ```sh
+   node scripts/validate-blog-article.mjs src/content/blog/<your-slug>.md
+   npm run verify
+   ```
+4. Sign off commits with `git commit -s` and open a pull request against `main`.
+   Every article PR runs offline validation plus the read-only
+   `ANS article evidence` check.
+
+### Reviewer checklist for community articles
+
+- Confirm `ANS article evidence` passed (`VERIFIED` or `REVIEW REQUIRED` for an
+  allowed manual route) on the latest commit SHA. Never merge while `PENDING`,
+  `INVALID`, or `UNAVAILABLE`.
+- Verify authorship, public affiliation, and conflicts of interest. Do not
+  equate GitHub username matching with authorship.
+- Reproduce documented technical steps at the cited revision and confirm local
+  fixtures are never represented as live public ANS registrations.
+- Check neutrality, public citations, image permissions/alt text, and licensing.
+- To remove a published article, delete `src/content/blog/<slug>.md` and any
+  dedicated images under `public/images/blog/` through a reviewed PR.
+
 ## Submitting news
 
 The News page lists news about the ANS and Trust Index open source projects.

@@ -1,0 +1,80 @@
+name: ANS article evidence
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ans-article-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  article-evidence:
+    name: ANS article evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout PR head (content read as data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr-head
+          persist-credentials: false
+
+      - name: Checkout trusted base branch for validator code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-base
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: pr-head/.nvmrc
+
+      - name: Verify changed community blog articles
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          CHANGED_FILES=()
+          PAGE=1
+          while true; do
+            RESP="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100&page=${PAGE}")"
+            COUNT="$(printf '%s' "${RESP}" | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(Array.isArray(d) ? d.length : -1);')"
+            if [[ "${COUNT}" -lt 0 ]]; then
+              echo "::error::Failed to retrieve PR file list (UNAVAILABLE)." >&2
+              exit 1
+            fi
+            while IFS= read -r file; do
+              [[ -n "${file}" ]] && CHANGED_FILES+=("${file}")
+            done < <(printf '%s' "${RESP}" | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); for (const f of d) if (f.status !== "removed" && /^src\/content\/blog\/[^/]+\.md$/.test(f.filename)) console.log(f.filename);')
+            if [[ "${COUNT}" -lt 100 ]]; then
+              break
+            fi
+            PAGE=$((PAGE + 1))
+            if [[ "${PAGE}" -gt 10 ]]; then
+              echo "::error::PR file list exceeded 1000 files (UNAVAILABLE: incomplete diff)." >&2
+              exit 1
+            fi
+          done
+
+          if [[ "${#CHANGED_FILES[@]}" -eq 0 ]]; then
+            echo "No added or modified articles under src/content/blog/ (explicit no-op pass)."
+            exit 0
+          fi
+
+          VALIDATOR="trusted-base/scripts/verify-article-evidence.mjs"
+          if [[ ! -f "${VALIDATOR}" ]]; then
+            echo "::error::Trusted base branch does not yet contain ${VALIDATOR}; merge the blog infrastructure PR before validating real articles." >&2
+            exit 1
+          fi
+
+          cd pr-head
+          node "../${VALIDATOR}" "${CHANGED_FILES[@]}"

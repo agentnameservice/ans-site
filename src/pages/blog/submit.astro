@@ -1,0 +1,370 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { organization, url } from '../../data/site';
+
+const description =
+  'Submit an original technical article to the ANS community blog with one Markdown file and a standard GitHub pull request.';
+const newFileUrl = `${organization}/ans-site/new/main/src/content/blog`;
+const templateUrl = `${organization}/ans-site/blob/main/templates/community-article.md`;
+const contributingUrl = `${organization}/ans-site/blob/main/CONTRIBUTING.md#submitting-a-community-blog-article`;
+
+const defaultTemplate = `---
+title: "Your article title"
+summary: "Two neutral sentences explaining what you built, tested, or analyzed and what readers can reproduce."
+date: "2027-01-06"
+author: "Your Public Name"
+category: technical-tutorial
+contributions:
+  - type: inline-example
+    section: "Reproduce the example"
+    relationship: "I wrote and tested the steps in this section."
+projects: ["ANS"]
+---
+
+## Background
+
+Explain what you built or tested with ANS or the ANS Trust Index.
+
+## Reproduce the example
+
+Include prerequisites, exact versions, runnable steps, and expected output.
+
+## Limitations
+
+Clarify what was tested locally versus in a live environment.`;
+---
+
+<Base title="Write for the ANS community" description={description}>
+  <PageIntro
+    eyebrow="Community blog / Submit"
+    title="Write for the ANS community."
+    description={description}
+  />
+  <div class="container content-section">
+    <article class="prose">
+      <div class="prefill-banner" data-prefill-banner hidden>
+        <p class="prefill-heading" data-prefill-heading></p>
+        <p data-prefill-summary></p>
+        <p class="prefill-note" data-prefill-note></p>
+      </div>
+
+      <h2 id="what-belongs-here">What belongs in a community article</h2>
+      <p>
+        Show readers what you contributed. For an integration spotlight, link
+        the accepted connector recipe or Awesome ANS listing and tell us how to
+        run your project. You can send both pull requests together. We review
+        the article while the contribution is open and publish once both are
+        ready. Writing your first tutorial? Include an example another developer
+        can run.
+      </p>
+      <ul>
+        <li>
+          Keep ANS or the ANS Trust Index central. Tutorials, implementation
+          reports, contributor experience, and technical explainers are welcome.
+        </li>
+        <li>
+          Identify authors and relevant affiliations transparently. No paid
+          membership, vendor affiliation, or prior attendance is ever required.
+        </li>
+        <li>
+          Include versions, prerequisites, runnable steps, expected output, and
+          honest limitations. Label simulated local fixtures separately from
+          live public registrations.
+        </li>
+        <li>
+          Exclude secrets, credentials, private keys, emails, and confidential
+          screenshots.
+        </li>
+      </ul>
+
+      <h2 id="proposed-eligibility">
+        Proposed publication eligibility (pending maintainer adoption)
+      </h2>
+      <p>
+        The community blog initiative is approved; the category criteria below
+        are proposed for ANS maintainer adoption and review. Anyone — including
+        first-time contributors — may open an article pull request, and a
+        related contribution PR may be under review at the same time.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Qualifying evidence</th>
+              <th>Reviewer focus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>integration-spotlight</code>
+              </td>
+              <td>
+                Merged PR in{' '}
+                <a href="https://github.com/agentnameservice/ans-connectors">
+                  ans-connectors
+                </a>{' '}
+                (<code>connector</code>) or{' '}
+                <a href="https://github.com/agentnameservice/awesome-ans">
+                  awesome-ans
+                </a>{' '}
+                (<code>catalog-listing</code>), plus root{' '}
+                <code>implementation.repository</code> and pinned 40-char{' '}
+                <code>implementation.ref</code>.
+              </td>
+              <td>
+                Verify the PR materially added or improved the project and
+                reproduce the example at the cited commit. Apply spotlight rules
+                to commercial showcases even if submitted as tutorials.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>technical-tutorial</code>
+              </td>
+              <td>
+                <code>inline-example</code> (heading in the article),{' '}
+                <code>implementation</code>, or merged <code>ans-pr</code>. No
+                prior merge required for a self-contained first tutorial.
+              </td>
+              <td>
+                Run the documented steps and verify prerequisites, output, and
+                limitations.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>engineering-deep-dive</code>
+              </td>
+              <td>
+                Merged <code>ans-pr</code>, <code>connector</code>, or public{' '}
+                <code>implementation</code>.
+              </td>
+              <td>
+                Verify attribution, technical accuracy, and public inspection
+                paths.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>research-standards</code>
+              </td>
+              <td>
+                <code>original-analysis</code> (article heading) or public{' '}
+                <code>proposal</code> URL.
+              </td>
+              <td>
+                Assess originality and citations; label proposals as proposals.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>community-update</code>
+              </td>
+              <td>
+                Public <code>project-record</code> URL documenting maintainer or
+                working group participation.
+              </td>
+              <td>Confirm role and scope with the relevant project lead.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>official-announcement</code>
+              </td>
+              <td>
+                <code>authorization</code> with public record URL or{' '}
+                <code>mode: review</code> confirmed by an authorized project
+                representative.
+              </td>
+              <td>
+                Confirm project authorization independently; self-declared
+                status never grants authority.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="copyable-template">Copyable Markdown template</h2>
+      <p>
+        Start from the{' '}
+        <a href={templateUrl}>canonical template in the repository</a> or copy
+        the snippet below into{' '}
+        <code>src/content/blog/&lt;lowercase-slug&gt;.md</code>. Choose a short
+        lowercase filename (for example <code>local-ans-check.md</code>); it
+        becomes the permanent URL <code>/blog/local-ans-check/</code>.
+      </p>
+      <pre><code data-template-code>{defaultTemplate}</code></pre>
+
+      <h2 id="submit-via-github">Two ways to submit</h2>
+      <h3>Option 1: Submit from your browser on GitHub</h3>
+      <ol>
+        <li>
+          Sign in to GitHub and open the{' '}
+          <a href={newFileUrl}>
+            new article editor in <code>src/content/blog/</code>
+          </a>
+          . GitHub will prompt you to fork the repository if you do not have
+          write access.
+        </li>
+        <li>
+          Name your file <code>&lt;lowercase-slug&gt;.md</code>, paste the
+          template, and write your article in plain Markdown. Use GitHub's
+          Preview tab to check formatting.
+        </li>
+        <li>
+          Commit to a branch in your fork and open a pull request against{' '}
+          <code>main</code>. Note: commits require a Developer Certificate of
+          Origin sign-off (<code>Signed-off-by: Name &lt;email&gt;</code>); if
+          the web editor cannot add a sign-off trailer, use Option 2 locally.
+        </li>
+      </ol>
+
+      <h3>Option 2: Submit locally with Git (recommended for full preview)</h3>
+      <pre><code>{`git clone https://github.com/<your-handle>/ans-site.git
+cd ans-site
+git checkout -b docs/blog-my-article
+cp templates/community-article.md src/content/blog/my-article.md
+# Edit src/content/blog/my-article.md
+node scripts/validate-blog-article.mjs src/content/blog/my-article.md
+npm run verify
+git add src/content/blog/my-article.md
+git commit -s -m "docs(blog): add my article"
+git push -u origin docs/blog-my-article`}</code></pre>
+
+      <h2 id="review-and-corrections">Review, licensing, and corrections</h2>
+      <ul>
+        <li>
+          <strong>Automated checks:</strong> Every pull request runs offline
+          schema/Markdown checks and the read-only{' '}
+          <code>ANS article evidence</code> check. Pending upstream PRs block
+          merge until merged; rerun the check on the same commit after merge.
+        </li>
+        <li>
+          <strong>Human review:</strong> Maintainers verify technical accuracy,
+          reproducibility, neutrality, permissions, and conflicts of interest.
+          See the full{' '}
+          <a href={contributingUrl}>contributor and reviewer checklist</a>.
+        </li>
+        <li>
+          <strong>Corrections and removal:</strong> Published articles retain
+          their original URL when titles change. Submit corrections or removal
+          requests through a normal pull request editing{' '}
+          <code>src/content/blog/&lt;slug&gt;.md</code>.
+        </li>
+      </ul>
+
+      <p>
+        <a class="text-link" href={url('blog/')}>
+          ← Back to the community blog
+        </a>{' '}
+        ·{' '}
+        <a class="text-link" href={url('community/')}>
+          Community overview →
+        </a>
+      </p>
+    </article>
+  </div>
+</Base>
+
+<script is:inline data-ans-blog-submit>
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    const repos = params.getAll('repo');
+    const prs = params.getAll('pr');
+    if (repos.length !== 1 || prs.length !== 1) return;
+
+    const repo = repos[0];
+    const prRaw = prs[0];
+    const typeMap = {
+      'ans-connectors': 'connector',
+      'awesome-ans': 'catalog-listing',
+    };
+    const evidenceType = typeMap[repo];
+    if (!evidenceType) return;
+    if (!/^[1-9][0-9]{0,8}$/.test(prRaw)) return;
+    const prNum = Number(prRaw);
+    if (!Number.isSafeInteger(prNum) || prNum <= 0) return;
+
+    const canonicalPrUrl = `https://github.com/agentnameservice/${repo}/pull/${prNum}`;
+    const banner = document.querySelector('[data-prefill-banner]');
+    const heading = document.querySelector('[data-prefill-heading]');
+    const summary = document.querySelector('[data-prefill-summary]');
+    const note = document.querySelector('[data-prefill-note]');
+    const codeEl = document.querySelector('[data-template-code]');
+
+    if (banner && heading && summary && note) {
+      heading.textContent = 'Linked contribution detected';
+      summary.textContent = `Prefilled integration-spotlight template for ${repo}#${prNum} (${canonicalPrUrl}). Add your public implementation repository, 40-character commit SHA, byline, and article body before submitting.`;
+      note.textContent =
+        'Deep links prefill the template below as a convenience only. Automated PR checks and ANS maintainers independently verify every submission. Writing a standalone tutorial instead? Switch category to technical-tutorial and cite an inline example section. Submitting on behalf of a team? Add affiliation and explain your relationship to the work.';
+      banner.removeAttribute('hidden');
+    }
+
+    if (codeEl) {
+      codeEl.textContent = `---
+title: "Your integration spotlight title"
+summary: "Two neutral sentences explaining what you built with ANS and how another developer can run it."
+date: "2027-01-06"
+author: "Your Public Name"
+affiliation: "Your Project or Team"
+category: integration-spotlight
+contributions:
+  - type: ${evidenceType}
+    url: "${canonicalPrUrl}"
+    relationship: "Describe how you or your team contributed to this project."
+implementation:
+  repository: "https://github.com/<owner>/<repo>"
+  ref: "<40-character-commit-sha>"
+projects: ["ANS"]
+---
+
+## What we built
+
+Describe the integration, prerequisites, and what ANS behavior it exercises.
+
+## Reproduce the example
+
+Walk readers through one runnable example at the pinned commit.
+
+## Limitations and lessons learned
+
+Explain what you would do differently if starting today and note any local-fixture boundaries.`;
+    }
+  })();
+</script>
+
+<style>
+  .prefill-banner {
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 2rem;
+    background: var(--white);
+    border: 1px solid #a8b8ca;
+    border-left: 4px solid var(--primary);
+    border-radius: 5px;
+  }
+
+  .prefill-heading {
+    margin: 0 0 0.45rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .prefill-note {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-bottom: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.25rem 0 1.75rem;
+  }
+
+  pre {
+    overflow-x: auto;
+  }
+</style>
