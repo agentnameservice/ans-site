@@ -1,0 +1,19 @@
+---
+import ContentPage from './ContentPage.astro';
+import CommunityEvents from '../components/CommunityEvents.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    eyebrow: string;
+    heading: string;
+    description: string;
+    noindex?: boolean;
+  };
+}
+---
+
+<ContentPage frontmatter={Astro.props.frontmatter}>
+  <CommunityEvents />
+  <slot />
+</ContentPage>

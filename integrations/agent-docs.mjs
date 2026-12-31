@@ -45,6 +45,11 @@ export const toMarkdown = (html, pageUrl) => {
     bulletListMarker: '-',
     codeBlockStyle: 'fenced',
   });
+  turndown.remove((node) =>
+    node.matches(
+      'script, [data-event-countdown], [data-notice-countdown], [data-inline-countdown]',
+    ),
+  );
   turndown.addRule('singleLineHeading', {
     filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
     replacement: (content, node) => {
