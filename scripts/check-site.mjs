@@ -177,9 +177,16 @@ for (const file of files) {
     );
     markdownPages++;
   }
+  const expectedScripts = [
+    ...(analyticsTag && !redirect ? [analyticsTag] : []),
+    ...((file === 'index.html' || file === 'community/index.html') &&
+    html.includes('<script data-ans-events>')
+      ? ['<script data-ans-events>']
+      : []),
+  ];
   assert.deepEqual(
     html.match(/<script\b[^>]*>/gi) ?? [],
-    analyticsTag && !redirect ? [analyticsTag] : [],
+    expectedScripts,
     `${file}: unexpected script`,
   );
   assert.deepEqual(
@@ -358,5 +365,5 @@ for (const badge of [
   assert(!svg.includes('<script'), `${badge}: unexpected script in SVG`);
 }
 console.log(
-  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, sitemap, badges, and llms.txt.`,
+  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script/pixel plus allowlisted event scripts only' : 'allowlisted event scripts only'}, sitemap, badges, and llms.txt.`,
 );
