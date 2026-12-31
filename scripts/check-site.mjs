@@ -226,10 +226,15 @@ for (const file of files) {
   }
 }
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const implementationPages = files.filter(
+  (file) =>
+    file.startsWith('implementations/') &&
+    file !== 'implementations/index.html',
+);
 assert.equal(
   (sitemap.match(/<loc>/g) || []).length,
-  10,
-  'Sitemap should contain the ten canonical content pages.',
+  11 + implementationPages.length,
+  'Sitemap should contain the eleven canonical content pages plus all published implementation profiles.',
 );
 assert(
   !sitemap.includes('/404') &&
@@ -356,6 +361,30 @@ for (const badge of [
   const svg = readFileSync(fullPath, 'utf8');
   assert(svg.startsWith('<svg '), `${badge}: expected SVG document`);
   assert(!svg.includes('<script'), `${badge}: unexpected script in SVG`);
+}
+assert(
+  existsSync('dist/profiles/links.json'),
+  'Missing dist/profiles/links.json',
+);
+const profileLinks = JSON.parse(
+  readFileSync('dist/profiles/links.json', 'utf8'),
+);
+assert.equal(profileLinks.version, 'ans-profile-links.v1');
+assert.equal(profileLinks.profiles.length, implementationPages.length);
+for (const entry of profileLinks.profiles) {
+  assert(
+    entry.url.startsWith(`${site.origin}${base}/implementations/`),
+    `Profile link URL has wrong base: ${entry.url}`,
+  );
+  assert.equal(entry.setupUrl, `${entry.url}#setup`);
+  const pageHtml = readFileSync(
+    join('dist', 'implementations', entry.slug, 'index.html'),
+    'utf8',
+  );
+  assert(
+    pageHtml.includes('id="setup"'),
+    `${entry.slug}: missing #setup anchor`,
+  );
 }
 console.log(
   `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, sitemap, badges, and llms.txt.`,

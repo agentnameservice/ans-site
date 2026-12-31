@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import {
+  getPublishedProfiles,
+  implementationProfiles,
+  profilePath,
+  type ImplementationProfile,
+} from '../../data/profiles';
+import { organization, url } from '../../data/site';
+
+const published = getPublishedProfiles(implementationProfiles);
+const grouped = new Map<string, ImplementationProfile[]>();
+for (const profile of published) {
+  const list = grouped.get(profile.projectName) ?? [];
+  list.push(profile);
+  grouped.set(profile.projectName, list);
+}
+const description =
+  'Ten reproducible ANS and ANS Trust Index implementation profiles with pinned revisions, setup steps, dated checks, and explicit scope boundaries.';
+---
+
+<Base title="Featured Implementations" description={description}>
+  <PageIntro
+    eyebrow="Implementations / Profiles"
+    title="Reproducible ANS use cases."
+    description={description}
+  />
+
+  <section class="container content-section">
+    <p class="profile-intro-note">
+      Each profile labels whether it is a <strong>Live service</strong>,{' '}
+      <strong>Recipe</strong>, or <strong>Demonstration</strong>, states its
+      exact tested revision, and links directly to setup steps. Looking for the
+      high-level overview? Visit <a href={url('ecosystem/')}>Implementations</a>
+      or inspect the machine-readable{' '}
+      <a href={url('profiles/links.json')}>profile link map (JSON)</a>.
+    </p>
+
+    {[...grouped.entries()].map(([projectName, profiles]) => {
+      const groupId = projectName.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
+      return (
+        <section class="profile-group" aria-labelledby={`project-${groupId}`}>
+          <h2 id={`project-${groupId}`}>{projectName}</h2>
+          <ul class="profile-grid">
+            {profiles.map((profile) => (
+              <li class="profile-card">
+                <div class="profile-card-meta">
+                  <span class="tag kind">{profile.type}</span>
+                  <span class="profile-checked">
+                    Checked{' '}
+                    <time datetime={profile.checked.date}>
+                      {profile.checked.date}
+                    </time>
+                  </span>
+                </div>
+                <h3>
+                  <a href={url(profilePath(profile.slug))}>{profile.title}</a>
+                </h3>
+                <p>{profile.oneLiner}</p>
+                <p class="profile-card-links">
+                  <a class="text-link" href={url(profilePath(profile.slug))}>
+                    Read profile <span aria-hidden="true">→</span>
+                  </a>
+                  <a
+                    class="text-link"
+                    href={url(`${profilePath(profile.slug)}#setup`)}
+                  >
+                    Setup steps <span aria-hidden="true">→</span>
+                  </a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+
+    <p class="section-note">
+      Want to add another reproducible implementation profile? Follow the{' '}
+      <a
+        href={`${organization}/ans-site/blob/main/CONTRIBUTING.md#adding-an-implementation-profile`}
+      >
+        profile contribution guide
+      </a>{' '}
+      and open a pull request in the website repository.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .profile-intro-note {
+    max-width: 68ch;
+    margin-bottom: 2rem;
+  }
+
+  .profile-group {
+    margin-bottom: 2.5rem;
+  }
+
+  .profile-grid {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.15rem;
+  }
+
+  .profile-card {
+    padding: 1.25rem 1.35rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .profile-checked {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .profile-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.12rem;
+  }
+
+  .profile-card p {
+    margin: 0 0 0.85rem;
+  }
+
+  .profile-card-links {
+    margin-top: auto;
+    margin-bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.92rem;
+  }
+</style>

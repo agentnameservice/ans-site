@@ -1,0 +1,186 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Base from '../../layouts/Base.astro';
+import {
+  getPublishedProfiles,
+  implementationProfiles,
+} from '../../data/profiles';
+import { organization, url } from '../../data/site';
+
+export const getStaticPaths = (() =>
+  getPublishedProfiles(implementationProfiles).map((profile) => ({
+    params: { slug: profile.slug },
+    props: { profile },
+  }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { profile } = Astro.props;
+const editUrl = `${organization}/ans-site/blob/main/src/data/profiles.ts`;
+---
+
+<Base title={profile.title} description={profile.oneLiner}>
+  <section class="container page-intro">
+    <p class="eyebrow">
+      <a href={url('implementations/')}>Featured implementations</a> /{' '}
+      {profile.type}
+    </p>
+    <h1>{profile.title}</h1>
+    <p class="lead">{profile.oneLiner}</p>
+
+    <dl class="profile-meta">
+      <div>
+        <dt>Type</dt>
+        <dd>{profile.type}</dd>
+      </div>
+      <div>
+        <dt>Maintainer or operator</dt>
+        <dd>
+          <a href={profile.maintainer.url}>
+            {profile.maintainer.name} <span aria-hidden="true">↗</span>
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>Catalog ID</dt>
+        <dd>
+          <code>{profile.catalogId}</code>
+        </dd>
+      </div>
+      <div>
+        <dt>Slug</dt>
+        <dd>
+          <code>{profile.slug}</code>
+        </dd>
+      </div>
+      <div>
+        <dt>Checked</dt>
+        <dd>
+          <time datetime={profile.checked.date}>{profile.checked.date}</time> ·{' '}
+          {profile.checked.method} ·{' '}
+          <code>{profile.checked.revision.slice(0, 7)}</code> (
+          <a href={profile.checked.evidenceUrl}>evidence ↗</a>)
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="container content-section">
+    <article class="prose">
+      <section aria-labelledby="when-to-use-it">
+        <h2 id="when-to-use-it">When to use it</h2>
+        <p>{profile.whenToUse}</p>
+      </section>
+
+      <section aria-labelledby="setup">
+        <h2 id="setup">Setup</h2>
+        <p>
+          <strong>Environment:</strong> {profile.setup.environment}
+        </p>
+        <p>
+          <strong>Prerequisites:</strong>{' '}
+          {profile.setup.prerequisites.join(', ')}
+        </p>
+        <pre><code>{profile.setup.commands.join('\n')}</code></pre>
+        <p>
+          <strong>Expected observable result:</strong>{' '}
+          {profile.setup.expectedOutput}
+        </p>
+        <p>
+          <strong>Cleanup:</strong> {profile.setup.cleanup}
+        </p>
+      </section>
+
+      <section aria-labelledby="what-we-checked">
+        <h2 id="what-we-checked">What we checked</h2>
+        <p>{profile.whatWeChecked}</p>
+        <p>
+          <strong>Scope boundary:</strong> {profile.checked.scopeSummary}
+        </p>
+      </section>
+
+      <section aria-labelledby="limitations">
+        <h2 id="limitations">Limitations</h2>
+        <ul>
+          {profile.limitations.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="source-and-contributions">
+        <h2 id="source-and-contributions">Source and contributions</h2>
+        <ul>
+          <li>
+            <strong>Pinned source:</strong>{' '}
+            <a href={profile.sourceUrl}>
+              {profile.sourceUrl} <span aria-hidden="true">↗</span>
+            </a>{' '}
+            (<code>{profile.pinnedRevision.slice(0, 7)}</code>)
+          </li>
+          {profile.relatedRecipeUrl && (
+            <li>
+              <strong>Related recipe:</strong>{' '}
+              <a href={profile.relatedRecipeUrl}>
+                {profile.relatedRecipeUrl} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          )}
+          <li>
+            <strong>Suggest a correction:</strong>{' '}
+            <a href={editUrl}>
+              Edit profile metadata on GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <p class="profile-back-nav">
+        <a class="text-link" href={url('implementations/')}>
+          ← All featured implementations
+        </a>{' '}
+        ·{' '}
+        <a class="text-link" href={url('ecosystem/')}>
+          Implementations overview →
+        </a>
+      </p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .profile-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .profile-meta dt {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .profile-meta dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    overflow-x: auto;
+  }
+
+  .profile-back-nav {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+</style>
