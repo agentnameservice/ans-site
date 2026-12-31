@@ -365,5 +365,5 @@ for (const badge of [
   assert(!svg.includes('<script'), `${badge}: unexpected script in SVG`);
 }
 console.log(
-  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script and pixel only' : 'zero client scripts'}, sitemap, badges, and llms.txt.`,
+  `Checked ${files.length} HTML pages, ${markdownPages} Markdown pages, ${links} local references, metadata, landmarks, ${analyticsTag ? 'the GoatCounter script/pixel plus allowlisted event scripts only' : 'allowlisted event scripts only'}, sitemap, badges, and llms.txt.`,
 );

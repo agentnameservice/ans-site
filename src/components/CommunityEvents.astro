@@ -398,7 +398,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     margin-bottom: 0.55rem;
   }
 
-  .countdown-grid {
+  .countdown-grid:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.6rem;
