@@ -24,6 +24,21 @@ short `id`. A Markdown heading takes its `id` from its text, so rewording it
 changes its address. To keep the old address, write the heading as HTML with
 the old `id`, for example `<h2 id="use-cases">Where ANS fits</h2>`.
 
+## Adding an implementation profile
+
+Featured implementation and use-case profiles live in `src/data/profiles.ts`
+and publish under `/implementations/<slug>/` plus `/profiles/links.json`
+(`ans-profile-links.v1`).
+
+1. Ensure the project has a committed `catalogId` in
+   [Awesome ANS](https://github.com/agentnameservice/awesome-ans/blob/main/catalog.json).
+2. Add a typed entry to `implementationProfiles` in `src/data/profiles.ts` with
+   a unique lowercase `slug`, exact `catalogId`, `type` (`Live service`,
+   `Recipe`, or `Demonstration`), 40-character `pinnedRevision`, dated check
+   metadata, reproducible setup commands, and explicit scope limitations.
+3. Run `npm run verify` to validate slugs, `#setup` anchors, links, and
+   `dist/profiles/links.json`, then open a signed pull request (`git commit -s`).
+
 ## Submitting news
 
 The News page lists news about the ANS and Trust Index open source projects.
