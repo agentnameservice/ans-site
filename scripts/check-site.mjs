@@ -177,9 +177,16 @@ for (const file of files) {
     );
     markdownPages++;
   }
+  const isEventDetail =
+    file.startsWith('events/') && file !== 'events/index.html';
   const expectedScripts = [
     ...(analyticsTag && !redirect ? [analyticsTag] : []),
-    ...((file === 'index.html' || file === 'community/index.html') &&
+    ...(isEventDetail && html.includes('<script type="application/ld+json">')
+      ? ['<script type="application/ld+json">']
+      : []),
+    ...((file === 'index.html' ||
+      file === 'community/index.html' ||
+      isEventDetail) &&
     html.includes('<script data-ans-events>')
       ? ['<script data-ans-events>']
       : []),
@@ -233,10 +240,13 @@ for (const file of files) {
   }
 }
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const eventDetailPages = files.filter(
+  (file) => file.startsWith('events/') && file !== 'events/index.html',
+);
 assert.equal(
   (sitemap.match(/<loc>/g) || []).length,
-  10,
-  'Sitemap should contain the ten canonical content pages.',
+  11 + eventDetailPages.length,
+  'Sitemap should contain the eleven canonical content pages plus all published event pages.',
 );
 assert(
   !sitemap.includes('/404') &&

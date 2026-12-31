@@ -1,0 +1,520 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Base from '../../layouts/Base.astro';
+import {
+  buildEventJsonLd,
+  communityEvents,
+  eventPath,
+  eventSlug,
+  formatEventSchedule,
+  formatSessionTimeRange,
+  getEventState,
+  getPublishedEvents,
+  isParticipationOpen,
+  speakerInitials,
+  withEventUtm,
+} from '../../data/events';
+import { url } from '../../data/site';
+
+export const getStaticPaths = (() =>
+  getPublishedEvents(communityEvents).map((event) => ({
+    params: { slug: eventSlug(event) },
+    props: { event },
+  }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { event } = Astro.props;
+
+const rawNow = import.meta.env.ANS_EVENTS_NOW;
+const now = rawNow ? new Date(rawNow) : new Date();
+const state = getEventState(event, now);
+const lifecycle = event.lifecycleStatus ?? 'scheduled';
+const isCanceled = lifecycle === 'canceled';
+const isPostponed = lifecycle === 'postponed';
+const showRegistration = !isCanceled && !isPostponed && state !== 'past';
+const showParticipation = isParticipationOpen(event, now);
+const approvedSessions = (event.sessions ?? [])
+  .filter((s) => s.approved !== false)
+  .toSorted((a, b) => Date.parse(a.start) - Date.parse(b.start));
+const speakerMap = new Map((event.speakers ?? []).map((s) => [s.id, s]));
+const visibleSpeakers = (event.speakers ?? []).filter((speaker) =>
+  approvedSessions.some(
+    (s) =>
+      s.speakerIds?.includes(speaker.id) ||
+      s.moderatorIds?.includes(speaker.id),
+  ),
+);
+const allResources = [
+  ...(event.recording
+    ? [
+        {
+          label: 'Watch recording',
+          url: withEventUtm(
+            event.recording,
+            event.id,
+            'event-detail-recording',
+          ),
+          kind: 'recording' as const,
+          description: 'Published event recording.',
+        },
+      ]
+    : []),
+  ...(event.resources ?? []),
+];
+const canonicalUrl = new URL(url(eventPath(event)), Astro.site).href;
+const jsonLd = buildEventJsonLd(event, canonicalUrl);
+const durationMinutes = Math.round(
+  (Date.parse(event.end) - Date.parse(event.start)) / 60000,
+);
+const durationLabel =
+  durationMinutes % 60 === 0
+    ? `${durationMinutes / 60} ${durationMinutes === 60 ? 'hour' : 'hours'}`
+    : `${durationMinutes} minutes`;
+---
+
+<Base title={event.title} description={event.summary}>
+  <section class="container page-intro">
+    <p class="eyebrow">
+      <a href={url('events/')}>Events</a> / {event.type}
+    </p>
+    <h1>{event.title}</h1>
+    <p class="lead">{event.summary}</p>
+
+    {(isCanceled || isPostponed) && (
+      <p class="event-alert" role="status">
+        {isCanceled
+          ? 'This event has been canceled. Registration is closed.'
+          : 'This event has been postponed. Updated timing will be posted here when confirmed.'}
+      </p>
+    )}
+
+    <dl class="event-overview-meta">
+      <div>
+        <dt>When</dt>
+        <dd>
+          <time datetime={event.start}>{formatEventSchedule(event)}</time> (
+          {durationLabel})
+        </dd>
+      </div>
+      <div>
+        <dt>Format &amp; cost</dt>
+        <dd>
+          {event.price} · {event.location}
+        </dd>
+      </div>
+      {event.hosts && event.hosts.length > 0 && (
+        <div>
+          <dt>Hosts</dt>
+          <dd>{event.hosts.join(' and ')}</dd>
+        </div>
+      )}
+    </dl>
+
+    <div
+      class="event-primary-bar"
+      data-event-detail-cta
+      data-start={event.start}
+      data-end={event.end}
+    >
+      {showRegistration && (
+        <a
+          class="button"
+          href={withEventUtm(
+            state === 'in-progress' && event.watchUrl
+              ? event.watchUrl
+              : event.registration,
+            event.id,
+            'event-detail-primary',
+          )}
+          data-detail-reg-link
+        >
+          {state === 'in-progress'
+            ? event.watchUrl
+              ? 'Join live stream'
+              : 'Event details on Luma'
+            : 'Register for free on Luma'}{' '}
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      <nav class="jump-links" aria-label="Event sections">
+        {event.takeaways && event.takeaways.length > 0 && (
+          <a href="#what-youll-learn">What you'll learn</a>
+        )}
+        <a href="#agenda">Agenda</a>
+        {visibleSpeakers.length > 0 && <a href="#speakers">Speakers</a>}
+        {allResources.length > 0 && <a href="#resources">Resources</a>}
+      </nav>
+    </div>
+  </section>
+
+  <div class="container content-section">
+    <article class="prose">
+      {event.takeaways && event.takeaways.length > 0 && (
+        <section aria-labelledby="what-youll-learn">
+          <h2 id="what-youll-learn">What you'll learn</h2>
+          <ul>
+            {event.takeaways.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {event.participationOpportunity && showParticipation && (
+        <aside
+          class="participation-box"
+          aria-labelledby="bring-your-use-case"
+          data-participation-box
+          data-deadline={event.participationOpportunity.deadline}
+        >
+          <h2 id="bring-your-use-case">
+            {event.participationOpportunity.title}
+          </h2>
+          <p>{event.participationOpportunity.summary}</p>
+          <p class="participation-deadline">
+            Submission deadline:{' '}
+            <time datetime={event.participationOpportunity.deadline}>
+              {event.participationOpportunity.deadlineLabel}
+            </time>
+          </p>
+          <p>
+            <a class="text-link" href={event.participationOpportunity.url}>
+              {event.participationOpportunity.ctaLabel}{' '}
+              <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+        </aside>
+      )}
+
+      <section aria-labelledby="agenda">
+        <h2 id="agenda">Agenda</h2>
+        {approvedSessions.length === 0 ? (
+          <p class="agenda-pending">
+            The detailed session schedule and confirmed speaker lineup will be
+            published here once finalized by the organizers.
+          </p>
+        ) : (
+          <ol class="agenda-list">
+            {approvedSessions.map((session) => (
+              <li id={`session-${session.id}`} class="agenda-item">
+                <p class="agenda-time">
+                  <time datetime={session.start}>
+                    {formatSessionTimeRange(session, event.timeZone)}
+                  </time>{' '}
+                  · <span class="agenda-format">{session.format}</span>
+                </p>
+                <h3>
+                  <a class="heading-link" href={`#session-${session.id}`}>
+                    {session.title}
+                  </a>
+                </h3>
+                {session.abstract && <p>{session.abstract}</p>}
+                {(session.speakerIds?.length ||
+                  session.moderatorIds?.length) && (
+                  <p class="agenda-people">
+                    {session.speakerIds && session.speakerIds.length > 0 && (
+                      <>
+                        Speakers:{' '}
+                        {session.speakerIds.map((sid, idx) => {
+                          const sp = speakerMap.get(sid);
+                          return (
+                            <>
+                              {idx > 0 ? ', ' : ''}
+                              <a href={`#speaker-${sid}`}>{sp?.name ?? sid}</a>
+                            </>
+                          );
+                        })}
+                      </>
+                    )}
+                    {session.moderatorIds &&
+                      session.moderatorIds.length > 0 && (
+                        <>
+                          {session.speakerIds?.length ? ' · ' : ''}
+                          Moderator:{' '}
+                          {session.moderatorIds.map((mid, idx) => {
+                            const sp = speakerMap.get(mid);
+                            return (
+                              <>
+                                {idx > 0 ? ', ' : ''}
+                                <a href={`#speaker-${mid}`}>
+                                  {sp?.name ?? mid}
+                                </a>
+                              </>
+                            );
+                          })}
+                        </>
+                      )}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {visibleSpeakers.length > 0 && (
+        <section aria-labelledby="speakers">
+          <h2 id="speakers">Speakers</h2>
+          <ul class="speaker-grid">
+            {visibleSpeakers.map((speaker) => {
+              const speakerSessions = approvedSessions.filter(
+                (s) =>
+                  s.speakerIds?.includes(speaker.id) ||
+                  s.moderatorIds?.includes(speaker.id),
+              );
+              return (
+                <li id={`speaker-${speaker.id}`} class="speaker-card">
+                  {speaker.portrait ? (
+                    <img
+                      class="speaker-avatar"
+                      src={url(speaker.portrait.src.slice(1))}
+                      alt={speaker.portrait.alt}
+                      width="72"
+                      height="72"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span class="speaker-initials" aria-hidden="true">
+                      {speakerInitials(speaker.name)}
+                    </span>
+                  )}
+                  <div>
+                    <h3>
+                      {speaker.url ? (
+                        <a href={speaker.url}>
+                          {speaker.name} <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        speaker.name
+                      )}
+                    </h3>
+                    <p class="speaker-role">
+                      {speaker.role}, {speaker.organization}
+                    </p>
+                    <p>{speaker.bio}</p>
+                    {speakerSessions.length > 0 && (
+                      <p class="speaker-sessions">
+                        Sessions:{' '}
+                        {speakerSessions.map((sess, idx) => (
+                          <>
+                            {idx > 0 ? ', ' : ''}
+                            <a href={`#session-${sess.id}`}>{sess.title}</a>
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {allResources.length > 0 && (
+        <section aria-labelledby="resources">
+          <h2 id="resources">Resources</h2>
+          <ul>
+            {allResources.map((res) => (
+              <li>
+                <a href={res.url}>
+                  {res.label} <span aria-hidden="true">↗</span>
+                </a>
+                {res.description ? ` — ${res.description}` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p class="event-back-nav">
+        <a class="text-link" href={url('events/')}>
+          ← All ANS events
+        </a>{' '}
+        ·{' '}
+        <a class="text-link" href={url('community/')}>
+          Community overview →
+        </a>
+      </p>
+    </article>
+  </div>
+</Base>
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script is:inline data-ans-events>
+  (() => {
+    const now = Date.now();
+    const opp = document.querySelector('[data-participation-box]');
+    if (opp) {
+      const deadline = Date.parse(opp.getAttribute('data-deadline') || '');
+      if (Number.isFinite(deadline) && now >= deadline) {
+        opp.setAttribute('hidden', '');
+      }
+    }
+    const bar = document.querySelector('[data-event-detail-cta]');
+    if (bar) {
+      const end = Date.parse(bar.getAttribute('data-end') || '');
+      const regLink = bar.querySelector('[data-detail-reg-link]');
+      if (regLink && Number.isFinite(end) && now >= end) {
+        regLink.setAttribute('hidden', '');
+      }
+    }
+  })();
+</script>
+
+<style>
+  .event-alert {
+    padding: 0.9rem 1.1rem;
+    margin: 1.25rem 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid #b45309;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .event-overview-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 1.5rem 0;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .event-overview-meta dt {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .event-overview-meta dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .event-primary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.5rem;
+  }
+
+  .jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    font-size: 0.94rem;
+  }
+
+  .participation-box:not([hidden]) {
+    padding: 1.25rem 1.4rem;
+    margin: 2rem 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--primary);
+    border-radius: 5px;
+  }
+
+  .participation-box h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  .participation-deadline {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .agenda-pending {
+    padding: 1rem 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .agenda-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .agenda-item {
+    padding: 1.15rem 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .agenda-time {
+    margin: 0 0 0.3rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .agenda-item h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.1rem;
+  }
+
+  .speaker-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .speaker-card {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.15rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    align-items: start;
+  }
+
+  .speaker-avatar,
+  .speaker-initials {
+    width: 72px;
+    height: 72px;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+
+  .speaker-initials {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+
+  .speaker-card h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  .speaker-role {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .event-back-nav {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+</style>

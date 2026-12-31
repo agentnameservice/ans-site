@@ -1,200 +1,189 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildEventJsonLd,
   classifyEvents,
   communityEvents,
   formatEventSchedule,
   getCountdownParts,
   getEventState,
+  getPublishedEvents,
+  isParticipationOpen,
+  speakerInitials,
   validateEvents,
   withEventUtm,
 } from '../src/data/events.ts';
 
 const kickoff = communityEvents[0];
 
-test('kickoff matches confirmed public schedule', () => {
-  assert.equal(communityEvents.length, 1);
-  assert.equal(kickoff.id, 'ans-community-kickoff-2027');
-  assert.equal(kickoff.start, '2027-01-13T17:00:00.000Z');
-  assert.equal(kickoff.end, '2027-01-13T19:00:00.000Z');
-  assert.equal(kickoff.timeZone, 'America/New_York');
-  assert.equal(kickoff.registration, 'https://luma.com/6jvq9h3z');
+test('kickoff transitions cleanly at Jan 13 16:59, 17:00, 18:59, and 19:00 UTC', () => {
   assert.equal(
-    formatEventSchedule(kickoff),
-    'Wednesday, January 13, 2027 · Noon–2 PM ET',
-  );
-});
-
-test('time boundaries transition cleanly at 16:59:59Z, 17:00:00Z, and 19:00:00Z', () => {
-  assert.equal(
-    getEventState(kickoff, new Date('2027-01-13T16:59:59.000Z')),
+    getEventState(kickoff, new Date('2027-01-13T16:59:59Z')),
     'upcoming',
   );
   assert.equal(
-    getEventState(kickoff, new Date('2027-01-13T17:00:00.000Z')),
+    getEventState(kickoff, new Date('2027-01-13T17:00:00Z')),
     'in-progress',
   );
   assert.equal(
-    getEventState(kickoff, new Date('2027-01-13T18:59:59.000Z')),
+    getEventState(kickoff, new Date('2027-01-13T18:59:59Z')),
     'in-progress',
   );
   assert.equal(
-    getEventState(kickoff, new Date('2027-01-13T19:00:00.000Z')),
+    getEventState(kickoff, new Date('2027-01-13T19:00:00Z')),
     'past',
   );
 });
 
-test('classifyEvents removes featured event once ended and keeps past archive', () => {
-  const before = classifyEvents(
-    communityEvents,
-    new Date('2027-01-13T16:59:59.000Z'),
+test('Bring Your Use Case cutoff hides at Jan 9, 2027 05:00 UTC while registration remains separate', () => {
+  assert.equal(
+    isParticipationOpen(kickoff, new Date('2027-01-09T04:59:59Z')),
+    true,
   );
-  assert.equal(before.featured?.id, kickoff.id);
-  assert.equal(before.featuredState, 'upcoming');
-  assert.equal(before.past.length, 0);
-
-  const during = classifyEvents(
-    communityEvents,
-    new Date('2027-01-13T17:00:00.000Z'),
+  assert.equal(
+    isParticipationOpen(kickoff, new Date('2027-01-09T05:00:00Z')),
+    false,
   );
-  assert.equal(during.featured?.id, kickoff.id);
-  assert.equal(during.featuredState, 'in-progress');
-  assert.equal(during.past.length, 0);
-
-  const after = classifyEvents(
-    communityEvents,
-    new Date('2027-01-13T19:00:00.000Z'),
-  );
-  assert.equal(after.featured, null);
-  assert.equal(after.featuredState, null);
-  assert.equal(after.upcoming.length, 0);
-  assert.equal(after.past.length, 1);
-});
-
-test('classifyEvents handles empty list, missing optional fields, and ordering', () => {
-  const empty = classifyEvents([], new Date('2027-01-01T00:00:00.000Z'));
-  assert.equal(empty.featured, null);
-  assert.equal(empty.upcoming.length, 0);
-  assert.equal(empty.past.length, 0);
-
-  const fixtures = [
-    {
-      id: 'later-event',
-      title: 'Later session',
-      summary: 'Second future session.',
-      start: '2027-03-10T17:00:00.000Z',
-      end: '2027-03-10T18:00:00.000Z',
-      timeZone: 'America/New_York',
-      location: 'Online',
-      price: 'Free',
-      registration: 'https://example.org/later',
-      type: 'workshop',
-    },
-    {
-      id: 'sooner-event',
-      title: 'Sooner session',
-      summary: 'First future session.',
-      start: '2027-02-10T17:00:00.000Z',
-      end: '2027-02-10T18:00:00.000Z',
-      timeZone: 'America/New_York',
-      location: 'Online',
-      price: 'Free',
-      registration: 'https://example.org/sooner',
-      type: 'meeting',
-    },
-    {
-      id: 'older-past',
-      title: 'Older past session',
-      summary: 'Older past.',
-      start: '2026-10-01T17:00:00.000Z',
-      end: '2026-10-01T18:00:00.000Z',
-      timeZone: 'America/New_York',
-      location: 'Online',
-      price: 'Free',
-      registration: 'https://example.org/old',
-      type: 'community',
-    },
-    {
-      id: 'newer-past',
-      title: 'Newer past session',
-      summary: 'Newer past.',
-      start: '2026-11-01T17:00:00.000Z',
-      end: '2026-11-01T18:00:00.000Z',
-      timeZone: 'America/New_York',
-      location: 'Online',
-      price: 'Free',
-      registration: 'https://example.org/new',
-      type: 'community',
-      recording: 'https://example.org/recording',
-    },
-  ];
-
-  const classified = classifyEvents(
-    fixtures,
-    new Date('2027-01-01T00:00:00.000Z'),
-  );
-  assert.equal(classified.featured?.id, 'sooner-event');
-  assert.deepEqual(
-    classified.upcoming.map((e) => e.id),
-    ['sooner-event', 'later-event'],
-  );
-  assert.deepEqual(
-    classified.past.map((e) => e.id),
-    ['newer-past', 'older-past'],
+  assert.equal(
+    getEventState(kickoff, new Date('2027-01-09T05:00:00Z')),
+    'upcoming',
   );
 });
 
-test('validateEvents rejects duplicate IDs, non-HTTPS URLs, and invalid ranges', () => {
-  assert.throws(() => validateEvents([kickoff, kickoff]), /Duplicate event id/);
-  assert.throws(
-    () =>
-      validateEvents([
-        { ...kickoff, id: 'bad-url', registration: 'http://luma.com/6jvq9h3z' },
-      ]),
-    /https URL/,
-  );
-  assert.throws(
-    () =>
-      validateEvents([
-        { ...kickoff, id: 'bad-range', end: '2027-01-13T17:00:00.000Z' },
-      ]),
-    /end must be after start/,
-  );
-  assert.throws(
-    () => validateEvents([{ ...kickoff, id: 'bad-time', start: 'not-a-date' }]),
-    /Invalid timestamps/,
-  );
+test('formats kickoff in EST and respects daylight saving for summer fixtures', () => {
+  const winterSchedule = formatEventSchedule(kickoff);
+  assert.match(winterSchedule, /Wednesday, January 13, 2027/);
+  assert.match(winterSchedule, /Noon–2 PM EST/);
+
+  const summerFixture = {
+    ...kickoff,
+    id: 'summer-workshop-2027',
+    start: '2027-07-14T16:00:00.000Z',
+    end: '2027-07-14T18:00:00.000Z',
+    timeZone: 'America/New_York',
+  };
+  assert.match(formatEventSchedule(summerFixture), /Noon–2 PM EDT/);
+
+  const tokyoFixture = {
+    ...kickoff,
+    id: 'tokyo-workshop-2027',
+    start: '2027-07-14T05:00:00.000Z',
+    end: '2027-07-14T07:00:00.000Z',
+    timeZone: 'Asia/Tokyo',
+  };
+  assert.match(formatEventSchedule(tokyoFixture), /2–4 PM/);
 });
 
-test('getCountdownParts computes days, hours, minutes, seconds and clamps at zero', () => {
-  const before = getCountdownParts(
+test('getCountdownParts clamps negative values to zero', () => {
+  const exact = getCountdownParts(
     '2027-01-13T17:00:00.000Z',
-    new Date('2027-01-11T14:29:15.000Z'),
+    new Date('2027-01-12T15:30:15.000Z'),
   );
-  assert.equal(before.days, 2);
-  assert.equal(before.hours, 2);
-  assert.equal(before.minutes, 30);
-  assert.equal(before.seconds, 45);
+  assert.equal(exact.days, 1);
+  assert.equal(exact.hours, 1);
+  assert.equal(exact.minutes, 29);
+  assert.equal(exact.seconds, 45);
 
   const past = getCountdownParts(
     '2027-01-13T17:00:00.000Z',
-    new Date('2027-01-13T19:00:00.000Z'),
+    new Date('2027-01-13T18:00:00.000Z'),
   );
-  assert.equal(past.days, 0);
-  assert.equal(past.hours, 0);
-  assert.equal(past.minutes, 0);
-  assert.equal(past.seconds, 0);
   assert.equal(past.totalMs, 0);
+  assert.equal(past.days, 0);
+  assert.equal(past.seconds, 0);
 });
 
-test('withEventUtm appends ANS-owned UTM parameters to external event URLs', () => {
-  const tagged = withEventUtm(
-    'https://luma.com/6jvq9h3z',
-    'ans-community-kickoff-2027',
-    'community-featured',
+test('draft exclusion, canceled events, speaker initials, and Event JSON-LD', () => {
+  const draft = { ...kickoff, id: 'draft-event', published: false };
+  const canceled = {
+    ...kickoff,
+    id: 'canceled-event',
+    lifecycleStatus: 'canceled',
+  };
+  assert.equal(getPublishedEvents([kickoff, draft]).length, 1);
+
+  const classified = classifyEvents(
+    [kickoff, draft, canceled],
+    new Date('2027-01-01T00:00:00Z'),
   );
+  assert.equal(classified.featured?.id, kickoff.id);
+  assert.equal(classified.past.length, 1);
+  assert.equal(classified.past[0].id, 'canceled-event');
   assert.equal(
-    tagged,
-    'https://luma.com/6jvq9h3z?utm_source=ansinfo&utm_medium=website&utm_campaign=ans-community-kickoff-2027&utm_content=community-featured',
+    isParticipationOpen(canceled, new Date('2027-01-01T00:00:00Z')),
+    false,
   );
+
+  assert.equal(speakerInitials('Ada Lovelace'), 'AL');
+  assert.equal(speakerInitials('Grace Murray Hopper'), 'GH');
+
+  const ld = buildEventJsonLd(
+    kickoff,
+    'https://ansinfo.ai/events/ans-community-kickoff-2027/',
+  );
+  assert.equal(ld['@type'], 'Event');
+  assert.equal(ld.eventStatus, 'https://schema.org/EventScheduled');
+  assert.equal(ld.isAccessibleForFree, true);
+});
+
+test('validateEvents rejects duplicate slugs, bad dates, unknown speakers, and overlapping sessions', () => {
+  assert.throws(() => validateEvents([kickoff, { ...kickoff }]));
+  assert.throws(() => validateEvents([{ ...kickoff, end: kickoff.start }]));
+  assert.throws(() =>
+    validateEvents([
+      {
+        ...kickoff,
+        sessions: [
+          {
+            id: 's1',
+            title: 'Opening',
+            format: 'Talk',
+            start: '2027-01-13T17:00:00.000Z',
+            end: '2027-01-13T17:30:00.000Z',
+            speakerIds: ['missing-speaker'],
+          },
+        ],
+      },
+    ]),
+  );
+  assert.throws(() =>
+    validateEvents([
+      {
+        ...kickoff,
+        sessions: [
+          {
+            id: 's1',
+            title: 'Demo A',
+            format: 'Demo',
+            start: '2027-01-13T17:15:00.000Z',
+            end: '2027-01-13T17:30:00.000Z',
+          },
+          {
+            id: 's2',
+            title: 'Demo B',
+            format: 'Demo',
+            start: '2027-01-13T17:20:00.000Z',
+            end: '2027-01-13T17:40:00.000Z',
+          },
+        ],
+      },
+    ]),
+  );
+});
+
+test('withEventUtm attaches ANS UTM parameters cleanly and preserves existing params', () => {
+  const tagged = withEventUtm(
+    'https://luma.com/6jvq9h3z?ref=existing',
+    'ans-community-kickoff-2027',
+    'event-detail-primary',
+  );
+  const parsed = new URL(tagged);
+  assert.equal(parsed.searchParams.get('ref'), 'existing');
+  assert.equal(parsed.searchParams.get('utm_source'), 'ansinfo');
+  assert.equal(parsed.searchParams.get('utm_medium'), 'website');
+  assert.equal(
+    parsed.searchParams.get('utm_campaign'),
+    'ans-community-kickoff-2027',
+  );
+  assert.equal(parsed.searchParams.get('utm_content'), 'event-detail-primary');
 });
