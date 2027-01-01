@@ -517,7 +517,7 @@ export const communityEvents: readonly CommunityEvent[] = [
     timeZone: 'America/New_York',
     location: 'Online',
     price: 'Free',
-    hosts: ['GoDaddy', 'Hashgraph Online'],
+    hosts: ['GoDaddy', 'HOL'],
     registration: 'https://luma.com/6jvq9h3z',
     type: 'kickoff',
     takeaways: [

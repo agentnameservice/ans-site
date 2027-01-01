@@ -6,7 +6,9 @@ import {
   communityEvents,
   eventPath,
   formatEventSchedule,
+  isParticipationOpen,
   withEventUtm,
+  type CommunityEvent,
 } from '../../data/events';
 import { url } from '../../data/site';
 
@@ -19,6 +21,37 @@ const { featured, featuredState, inProgress, upcoming, past } = classifyEvents(
 const remainingUpcoming = featured
   ? upcoming.filter((e) => e.id !== featured.id)
   : upcoming;
+
+function dateParts(event: CommunityEvent) {
+  const d = new Date(event.start);
+  const month = new Intl.DateTimeFormat('en-US', {
+    timeZone: event.timeZone,
+    month: 'short',
+  })
+    .format(d)
+    .toUpperCase();
+  const day = new Intl.DateTimeFormat('en-US', {
+    timeZone: event.timeZone,
+    day: 'numeric',
+  }).format(d);
+  const year = new Intl.DateTimeFormat('en-US', {
+    timeZone: event.timeZone,
+    year: 'numeric',
+  }).format(d);
+  const mins = Math.round(
+    (Date.parse(event.end) - Date.parse(event.start)) / 60000,
+  );
+  const duration =
+    mins % 60 === 0
+      ? `${mins / 60} ${mins === 60 ? 'hour' : 'hours'}`
+      : `${mins} min`;
+  return { month, day, year, duration };
+}
+
+const featuredParts = featured ? dateParts(featured) : null;
+const featuredUseCaseOpen = featured
+  ? isParticipationOpen(featured, now)
+  : false;
 const description =
   'Community gatherings, technical workshops, and archived event pages for Agent Name Service and the ANS Trust Index.';
 ---
@@ -31,49 +64,108 @@ const description =
   />
 
   <section class="container content-section">
-    {featured ? (
-      <div class="featured-wrap">
-        <h2 id="next-event">
-          {featuredState === 'in-progress' ? 'Live now' : 'Next event'}
-        </h2>
-        <article class="event-card-dir">
-          <p class="event-meta-row">
-            <span class="event-badge">
+    {featured && featuredParts ? (
+      <div class="featured-section">
+        <div class="section-header-row">
+          <h2 id="next-event">
+            {featuredState === 'in-progress' ? 'Live now' : 'Next event'}
+          </h2>
+          <span class="section-count">
+            {upcoming.length + inProgress.length}{' '}
+            {upcoming.length + inProgress.length === 1
+              ? 'scheduled event'
+              : 'scheduled events'}
+          </span>
+        </div>
+
+        <article class="featured-frame">
+          <div class="featured-grid-bg" aria-hidden="true" />
+          <div class="featured-topbar">
+            <span class="featured-kicker">
+              ANS / {featured.type.toUpperCase()}
+            </span>
+            <span class="status-pill">
+              <span class="status-dot" aria-hidden="true" />
               {featuredState === 'in-progress'
                 ? 'Live now'
                 : 'Registration open'}
             </span>
-            <span>
-              {featured.price} · {featured.location}
-            </span>
-          </p>
-          <h3>
-            <a href={url(eventPath(featured))}>{featured.title}</a>
-          </h3>
-          <p class="event-date">
-            <time datetime={featured.start}>
-              {formatEventSchedule(featured)}
-            </time>
-          </p>
-          <p>{featured.summary}</p>
-          <p class="event-links">
-            <a class="button" href={url(eventPath(featured))}>
-              Event details <span aria-hidden="true">→</span>
-            </a>
-            <a
-              class="text-link"
-              href={withEventUtm(
-                featured.registration,
-                featured.id,
-                'events-featured',
+          </div>
+
+          <div class="featured-body">
+            <div class="featured-main">
+              <h3 class="featured-title">
+                <a href={url(eventPath(featured))}>{featured.title}</a>
+              </h3>
+              <p class="featured-summary">{featured.summary}</p>
+
+              <div class="featured-actions">
+                <a
+                  class="button"
+                  href={withEventUtm(
+                    featured.registration,
+                    featured.id,
+                    'events-featured',
+                  )}
+                >
+                  {featuredState === 'in-progress'
+                    ? 'Join on Luma'
+                    : 'Register for free on Luma'}{' '}
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a class="secondary-btn" href={url(eventPath(featured))}>
+                  Agenda &amp; event details <span aria-hidden="true">→</span>
+                </a>
+              </div>
+
+              {featured.participationOpportunity && featuredUseCaseOpen && (
+                <p class="featured-callout">
+                  <strong>{featured.participationOpportunity.title}:</strong>{' '}
+                  <a href={featured.participationOpportunity.url}>
+                    {featured.participationOpportunity.ctaLabel}{' '}
+                    <span aria-hidden="true">↗</span>
+                  </a>{' '}
+                  <span class="callout-deadline">
+                    (by {featured.participationOpportunity.deadlineLabel})
+                  </span>
+                </p>
               )}
-            >
-              {featuredState === 'in-progress'
-                ? 'Event page on Luma'
-                : 'Register on Luma'}{' '}
-              <span aria-hidden="true">↗</span>
-            </a>
-          </p>
+            </div>
+
+            <aside class="featured-facts" aria-label="Event logistics">
+              <div class="date-stamp" aria-hidden="true">
+                <span class="date-stamp-month">{featuredParts.month}</span>
+                <span class="date-stamp-day">{featuredParts.day}</span>
+                <span class="date-stamp-year">{featuredParts.year}</span>
+              </div>
+              <dl class="facts-list">
+                <div>
+                  <dt>Schedule</dt>
+                  <dd>
+                    <time datetime={featured.start}>
+                      {formatEventSchedule(featured)}
+                    </time>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd>{featuredParts.duration}</dd>
+                </div>
+                <div>
+                  <dt>Format &amp; cost</dt>
+                  <dd>
+                    {featured.location} · {featured.price}
+                  </dd>
+                </div>
+                {featured.hosts && featured.hosts.length > 0 && (
+                  <div>
+                    <dt>Hosted by</dt>
+                    <dd>{featured.hosts.join(' and ')}</dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          </div>
         </article>
       </div>
     ) : (
@@ -90,19 +182,37 @@ const description =
     {inProgress.length > 1 && (
       <section class="events-group" aria-labelledby="live-events">
         <h2 id="live-events">Also live now</h2>
-        <ol class="events-list">
-          {inProgress.slice(1).map((event) => (
-            <li>
-              <h3>
-                <a href={url(eventPath(event))}>{event.title}</a>
-              </h3>
-              <p class="event-date">
-                <time datetime={event.start}>{formatEventSchedule(event)}</time>{' '}
-                · {event.price} · {event.location}
-              </p>
-              <p>{event.summary}</p>
-            </li>
-          ))}
+        <ol class="event-rows">
+          {inProgress.slice(1).map((event) => {
+            const p = dateParts(event);
+            return (
+              <li class="event-row">
+                <div class="row-date">
+                  <span class="row-month">
+                    {p.month} {p.day}
+                  </span>
+                  <span class="row-year">{p.year}</span>
+                </div>
+                <div class="row-main">
+                  <h3>
+                    <a href={url(eventPath(event))}>{event.title}</a>
+                  </h3>
+                  <p class="row-meta">
+                    <time datetime={event.start}>
+                      {formatEventSchedule(event)}
+                    </time>{' '}
+                    · {event.location} · {event.price}
+                  </p>
+                  <p class="row-summary">{event.summary}</p>
+                </div>
+                <div class="row-action">
+                  <a class="text-link" href={url(eventPath(event))}>
+                    Details <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
     )}
@@ -110,20 +220,40 @@ const description =
     {remainingUpcoming.length > 0 && (
       <section class="events-group" aria-labelledby="more-upcoming">
         <h2 id="more-upcoming">More upcoming events</h2>
-        <ol class="events-list">
-          {remainingUpcoming.map((event) => (
-            <li>
-              <h3>
-                <a href={url(eventPath(event))}>{event.title}</a>
-              </h3>
-              <p class="event-date">
-                <time datetime={event.start}>{formatEventSchedule(event)}</time>{' '}
-                · {event.price} · {event.location}
-                {event.lifecycleStatus === 'postponed' ? ' · Postponed' : ''}
-              </p>
-              <p>{event.summary}</p>
-            </li>
-          ))}
+        <ol class="event-rows">
+          {remainingUpcoming.map((event) => {
+            const p = dateParts(event);
+            return (
+              <li class="event-row">
+                <div class="row-date">
+                  <span class="row-month">
+                    {p.month} {p.day}
+                  </span>
+                  <span class="row-year">{p.year}</span>
+                </div>
+                <div class="row-main">
+                  <h3>
+                    <a href={url(eventPath(event))}>{event.title}</a>
+                  </h3>
+                  <p class="row-meta">
+                    <time datetime={event.start}>
+                      {formatEventSchedule(event)}
+                    </time>{' '}
+                    · {event.location} · {event.price}
+                    {event.lifecycleStatus === 'postponed'
+                      ? ' · Postponed'
+                      : ''}
+                  </p>
+                  <p class="row-summary">{event.summary}</p>
+                </div>
+                <div class="row-action">
+                  <a class="text-link" href={url(eventPath(event))}>
+                    Details <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
     )}
@@ -131,107 +261,359 @@ const description =
     {past.length > 0 && (
       <section class="events-group" aria-labelledby="past-events">
         <h2 id="past-events">Past events</h2>
-        <ol class="events-list">
-          {past.map((event) => (
-            <li>
-              <h3>
-                <a href={url(eventPath(event))}>{event.title}</a>
-              </h3>
-              <p class="event-date">
-                <time datetime={event.start}>{formatEventSchedule(event)}</time>{' '}
-                · {event.location}
-                {event.lifecycleStatus === 'canceled' ? ' · Canceled' : ''}
-              </p>
-              <p>{event.summary}</p>
-            </li>
-          ))}
+        <ol class="event-rows">
+          {past.map((event) => {
+            const p = dateParts(event);
+            return (
+              <li class="event-row">
+                <div class="row-date">
+                  <span class="row-month">
+                    {p.month} {p.day}
+                  </span>
+                  <span class="row-year">{p.year}</span>
+                </div>
+                <div class="row-main">
+                  <h3>
+                    <a href={url(eventPath(event))}>{event.title}</a>
+                  </h3>
+                  <p class="row-meta">
+                    <time datetime={event.start}>
+                      {formatEventSchedule(event)}
+                    </time>{' '}
+                    · {event.location}
+                    {event.lifecycleStatus === 'canceled' ? ' · Canceled' : ''}
+                  </p>
+                  <p class="row-summary">{event.summary}</p>
+                </div>
+                <div class="row-action">
+                  <a class="text-link" href={url(eventPath(event))}>
+                    Archive <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
     )}
 
-    <p class="section-note">
+    <div class="events-footer-bar">
       <a class="text-link" href={url('community/')}>
         ← Back to Community
       </a>
-    </p>
+      <a class="text-link" href={url('for-developers/')}>
+        Developer quickstart →
+      </a>
+    </div>
   </section>
 </Base>
 
 <style>
-  .featured-wrap,
+  .featured-section,
   .events-empty,
   .events-group {
-    margin-bottom: 2.25rem;
+    margin-bottom: 2.75rem;
   }
 
-  .event-card-dir {
-    padding: 1.5rem;
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--primary);
-    border-radius: 5px;
-  }
-
-  .event-meta-row {
+  .section-header-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.9rem;
-    margin: 0 0 0.6rem;
-    font-size: 0.85rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-header-row h2 {
+    margin: 0;
+  }
+
+  .section-count {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     color: var(--muted);
   }
 
-  .event-badge {
+  .featured-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid #b8c6d6;
+    background: linear-gradient(155deg, #f3f7fb 0%, var(--white) 58%);
+    box-shadow: 0 12px 32px #25364b0d;
+  }
+
+  .featured-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(#25364b14 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+  }
+
+  .featured-topbar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1.5rem;
+    background: #ffffffd9;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .featured-kicker {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.73rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-family:
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    padding: 0.2rem 0.55rem;
+    padding: 0.22rem 0.65rem;
     border-radius: 999px;
-    background: var(--paper);
-    border: 1px solid var(--line);
+    background: #e6f4ee;
+    color: #165e45;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #1f7a5c;
+  }
+
+  .featured-body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.95fr);
+    gap: 1.75rem 2.25rem;
+    padding: 1.75rem 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .featured-body {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.35rem 1.2rem;
+    }
+  }
+
+  .featured-title {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .featured-title a {
+    text-decoration: none;
     color: var(--ink);
   }
 
-  .event-card-dir h3 {
-    margin: 0 0 0.35rem;
-    font-size: 1.35rem;
+  .featured-title a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
-  .event-date {
-    margin: 0 0 0.75rem;
+  .featured-summary {
+    margin: 0 0 1.35rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 56ch;
+  }
+
+  .featured-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.62rem 1.05rem;
+    border-radius: 4px;
+    border: 1px solid #b8c6d6;
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.94rem;
+    text-decoration: none;
+  }
+
+  .secondary-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .featured-callout {
+    margin: 1.35rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--soft);
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .featured-callout strong {
+    color: var(--ink);
+  }
+
+  .callout-deadline {
+    white-space: nowrap;
+  }
+
+  .featured-facts {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1.15rem 1.25rem;
+  }
+
+  .date-stamp {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    margin-bottom: 0.95rem;
+    border-radius: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .date-stamp-month {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+  }
+
+  .date-stamp-day {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .date-stamp-year {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .facts-list {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .facts-list dt {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.15rem;
+  }
+
+  .facts-list dd {
+    margin: 0;
+    font-size: 0.93rem;
     font-weight: 600;
     color: var(--ink);
   }
 
-  .event-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
-    margin: 1rem 0 0;
-  }
-
-  .events-list {
+  .event-rows {
     list-style: none;
     padding: 0;
     margin: 1rem 0 0;
-    display: grid;
-    gap: 1.25rem;
+    border-top: 1px solid var(--line);
   }
 
-  .events-list li {
-    padding: 1.25rem;
+  .event-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 0.75rem 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .event-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .row-date {
+    display: flex;
+    flex-direction: column;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .row-month {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .row-year {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .row-main h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.12rem;
+  }
+
+  .row-meta {
+    margin: 0 0 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .row-summary {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .events-empty {
+    padding: 1.5rem;
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 5px;
+    border-radius: 6px;
   }
 
-  .events-list h3 {
-    margin: 0 0 0.35rem;
-    font-size: 1.15rem;
+  .events-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
 </style>
